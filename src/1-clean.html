@@ -265,22 +265,22 @@ h1,h2,h3{font-weight:800}
 @media (max-width:860px){.hs-panel .ba-hs{aspect-ratio:4/5}.hs-panel[role=tabpanel]{max-width:max(280px,calc(68svh * .8))}}
 
 /* 시공사례 페이지 카드: 덜 길게. 사진은 정사각(1:1)으로 보여주고(원본 3:4는 그대로), PC 4열 · 태블릿 3열 · 휴대폰 2열 */
-#case-grid .ba-card{aspect-ratio:1/1}
-#case-grid .card-b{padding:14px 16px 16px}
-#case-grid .card h3{font-size:16px;margin:4px 0 6px}
-#case-grid .card-go{margin-top:6px;font-size:13px}
-@media (min-width:1101px){#case-grid .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
-@media (min-width:601px) and (max-width:1100px){#case-grid .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+:is(#case-grid,.cg) .ba-card{aspect-ratio:1/1}
+:is(#case-grid,.cg) .card-b{padding:14px 16px 16px}
+:is(#case-grid,.cg) .card h3{font-size:16px;margin:4px 0 6px}
+:is(#case-grid,.cg) .card-go{margin-top:6px;font-size:13px}
+@media (min-width:1101px){:is(#case-grid,.cg) .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media (min-width:601px) and (max-width:1100px){:is(#case-grid,.cg) .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media (max-width:600px){
-  #case-grid .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #case-grid .card .ba-card{margin:6px 6px 0;border-radius:12px}
-  #case-grid .ba-card .ba-t{top:6px;font-size:11px;padding:2px 7px}#case-grid .ba-card .ba-t.b{left:6px}#case-grid .ba-card .ba-t.a{right:6px}
-  #case-grid .ba-card .ba-k::after{width:30px;height:30px;background-size:16px}
-  #case-grid .card-b{padding:10px 12px 12px}
-  #case-grid .tag{font-size:12px}
-  #case-grid .card h3{font-size:14.5px;line-height:1.4;margin:3px 0 4px}
-  #case-grid .meta{font-size:12px}
-  #case-grid .card-go{display:none}
+  :is(#case-grid,.cg) .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :is(#case-grid,.cg) .card .ba-card{margin:6px 6px 0;border-radius:12px}
+  :is(#case-grid,.cg) .ba-card .ba-t{top:6px;font-size:11px;padding:2px 7px}:is(#case-grid,.cg) .ba-card .ba-t.b{left:6px}:is(#case-grid,.cg) .ba-card .ba-t.a{right:6px}
+  :is(#case-grid,.cg) .ba-card .ba-k::after{width:30px;height:30px;background-size:16px}
+  :is(#case-grid,.cg) .card-b{padding:10px 12px 12px}
+  :is(#case-grid,.cg) .tag{font-size:12px}
+  :is(#case-grid,.cg) .card h3{font-size:14.5px;line-height:1.4;margin:3px 0 4px}
+  :is(#case-grid,.cg) .meta{font-size:12px}
+  :is(#case-grid,.cg) .card-go{display:none}
 }
 </style>
 </head>

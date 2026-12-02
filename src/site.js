@@ -240,7 +240,7 @@
   function caseDetail(id) {
     const k = D.cases.find(x => x.id === id) || D.cases[0], c = cat(k.cat);
     const i = D.cases.indexOf(k), prev = D.cases[i - 1], next = D.cases[i + 1];
-    const rel = D.cases.filter(x => x.cat === k.cat && x.id !== k.id).slice(0, 3);
+    const rel = D.cases.filter(x => x.cat === k.cat && x.id !== k.id).slice(0, 4);
     return `<section class="cd-head"><div class="in"><p class="crumb"><a href="${U('home')}">${t('nav_home')}</a> <span>›</span> <a href="${U('cases')}">${t('nav_cases')}</a> <span>›</span> <b>${esc(c.name)}</b></p>${MP ? `<a class="tag" href="${U('svc-' + c.id)}">${esc(c.name)}</a>` : `<span class="tag">${esc(c.name)}</span>`}<h1>${esc(k.title)}</h1><p class="meta">${meta(k)}</p></div></section>
     <section class="sec cd"><div class="in cd-in"><div class="cd-main">${baK(k, 'ba-big')}<p class="cd-hint">${t('cd_hint')}</p>
       ${k.videos && (k.videos.before || k.videos.after) ? `<div class="cd-block"><h2>${t('cd_videos')}</h2><div class="cd-videos">${['before', 'after'].filter(r => k.videos[r]).map(r => `<figure><video controls playsinline preload="none" src="${AS(k.videos[r])}"${cov(k, r) ? ` poster="${AS(th(cov(k, r)))}"` : ''}></video><figcaption>${r === 'before' ? '작업 전' : '작업 후'}</figcaption></figure>`).join('')}</div></div>` : ''}
@@ -251,7 +251,7 @@
     </div><aside class="cd-side"><dl class="cd-info"><div><dt>${t('cd_cat')}</dt><dd>${MP ? `<a href="${U('svc-' + c.id)}">${esc(c.name)}</a>` : esc(c.name)}</dd></div><div><dt>${t('cd_bld')}</dt><dd>${esc(k.bld)}</dd></div><div><dt>${t('cd_dur')}</dt><dd>${esc(dur(k))}</dd></div></dl>
       <div class="cd-ask"><b>${t('cd_ask_title')}</b><p>${t('cd_ask_desc')}</p><a class="btn-cta" href="${U('contact')}">${t('cd_ask_btn')}</a>${telBtn('')}</div></aside></div></section>
     <section class="sec"><div class="in"><div class="cd-nav">${prev ? `<a href="${U('case-' + prev.id)}">‹ ${t('cd_prev')}<span>${esc(prev.title)}</span></a>` : '<span></span>'}<a class="cd-list" href="${U('cases')}">${t('cd_list')}</a>${next ? `<a href="${U('case-' + next.id)}" class="nx">${t('cd_next')} ›<span>${esc(next.title)}</span></a>` : '<span></span>'}</div>
-    ${rel.length ? `<div class="sec-h" style="margin-top:56px"><h2>${t('cd_related')}</h2></div><div class="cards">${rel.map(card).join('')}</div>` : ''}</div></section>`;
+    ${rel.length ? `<div class="sec-h" style="margin-top:56px"><h2>${t('cd_related')}</h2></div><div class="cg"><div class="cards">${rel.map(k => card(k)).join('')}</div></div>` : ''}</div></section>`;
   }
 
   /* 없는 주소로 들어왔을 때 (404.html) */
@@ -612,7 +612,8 @@
 
   /* 분야별 페이지 (/service/louver/ 등): 그 분야 검색에 걸리는 독립 페이지 — 소개 · 작업 목록 · 사례 전체 · 관련 질문 · 다른 분야 */
   /* 분야 페이지의 '이렇게도 불러요 · 이런 증상이면' (손님이 쓰는 말 = 검색어. 화면에 작게, 실제로 보이는 글) */
-  const kwBlock = id => { const K = (D.svcKeywords || {})[id]; if (!K) return ''; return `<div class="svd-kw">${K.aka && K.aka.length ? `<p><b>${t('svd_aka', '이렇게도 불러요')}</b> ${K.aka.map(esc).join(' · ')}</p>` : ''}${K.sym && K.sym.length ? `<p><b>${t('svd_sym', '이런 증상이면 상담하세요')}</b></p><ul>${K.sym.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; };
+  const kwOf = id => { const c = D.cats.find(x => x.id === id) || {}, d = (D.svcKeywords || {})[id] || {}; return { aka: c.aka && c.aka.length ? c.aka : d.aka || [], sym: c.sym && c.sym.length ? c.sym : d.sym || [] }; };
+  const kwBlock = id => { const K = kwOf(id); if (!K.aka.length && !K.sym.length) return ''; return `<div class="svd-kw">${K.aka && K.aka.length ? `<p><b>${t('svd_aka', '이렇게도 불러요')}</b> ${K.aka.map(esc).join(' · ')}</p>` : ''}${K.sym && K.sym.length ? `<p><b>${t('svd_sym', '이런 증상이면 상담하세요')}</b></p><ul>${K.sym.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; };
   function svcPage(id) {
     const c = cat(id), list = D.cases.filter(k => k.cat === c.id).sort(byDate);
     const words = c.name.split(/[·,\s]+/).filter(w => w.length >= 2 && !/^(기타|및|외부작업)$/.test(w));
@@ -622,7 +623,7 @@
     <section class="sec"><div class="in cd-in"><div class="cd-main svd-main"><h2>${t('svd_items', '이런 작업을 합니다')}</h2>${intro.map(x => `<p>${esc(x)}</p>`).join('')}<ul class="svc-items">${c.items.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul>${kwBlock(c.id)}</div>
       <aside class="cd-side"><div class="cd-ask"><b>${esc(c.name)} ${t('svd_ask_title', '상담')}</b><p>${t('cd_ask_desc')}</p><a class="btn-cta" href="${U('contact')}">${t('cd_ask_btn')}</a>${telBtn('')}</div></aside></div></section>
     <section class="sec alt"><div class="in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_cases', '시공 사례')} ${list.length}${t('unit_case', '건')}</h2><p>${t('svd_cases_desc', '실제 현장의 작업 전·후 사진입니다. 가운데 손잡이를 밀어 비교해 보세요.')}</p></div>
-      ${list.length ? `<div class="cards">${list.slice(0, 12).map(k => card(k)).join('')}</div>${list.length > 12 ? `<p class="svd-all"><a class="btn-line" href="${U('cases')}?cat=${c.id}">${t('svd_all', '이 분야 사례 모두 보기')} ${list.length}${t('unit_case', '건')}</a></p>` : ''}` : `<p class="svd-empty">${t('svd_empty', '사례를 정리하고 있습니다. 사진 한 장으로 먼저 상담해 보세요.')}</p>`}</div></section>
+      ${list.length ? `<div class="cg"><div class="cards">${list.slice(0, 12).map(k => card(k)).join('')}</div></div>${list.length > 12 ? `<p class="svd-all"><a class="btn-line" href="${U('cases')}?cat=${c.id}">${t('svd_all', '이 분야 사례 모두 보기')} ${list.length}${t('unit_case', '건')}</a></p>` : ''}` : `<p class="svd-empty">${t('svd_empty', '사례를 정리하고 있습니다. 사진 한 장으로 먼저 상담해 보세요.')}</p>`}</div></section>
     ${faqs.length ? `<section class="sec"><div class="in faq-in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_faq', '자주 묻는 질문')}</h2></div><div class="faq">${faqs.map((f, i) => `<details ${i ? '' : 'open'}><summary><span class="fq-c">${esc(f.c)}</span><span class="fq-q">Q. ${esc(f.q)}</span></summary><p>${esc(f.a)}</p></details>`).join('')}</div><p class="svd-all"><a class="btn-line" href="${U('faq')}">${t('svd_faq_all', '자주 묻는 질문 전체 보기')}</a></p></div></section>` : ''}
     <section class="sec${faqs.length ? ' alt' : ''}"><div class="in"><div class="sec-h"><h2>${t('svd_others', '다른 시공분야')}</h2></div><div class="svd-others">${D.cats.filter(x => x.id !== c.id).map(x => `<a href="${U('svc-' + x.id)}"><span class="sc-ic">${ic(x.kind)}</span><b>${esc(x.name)}</b><em>${esc(x.desc)}</em>${ic('arrow')}</a>`).join('')}</div></div></section>`;
   }
