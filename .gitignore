@@ -1,0 +1,4 @@
+src/db/
+_site/
+.env*
+*.bak

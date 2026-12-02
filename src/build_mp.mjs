@@ -1,0 +1,164 @@
+// 확정 시안(시안1 + Pretendard)을 페이지별 HTML로 미리 그려서 폴더 구조로 출력.
+//   node build_mp.mjs            → ../zipsuri-redesign/  (내 PC 미리보기용: 링크 끝에 index.html)
+//   node build_mp.mjs --deploy D → D/                    (GitHub Pages 배포용: /about/ 같은 깔끔한 주소)
+// 나중에는 data.js 대신 Supabase에서 읽은 사례로 같은 과정을 GitHub Actions가 실행.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const SRC = path.dirname(fileURLToPath(import.meta.url));
+const di = process.argv.indexOf('--deploy');
+const DEPLOY = di > -1;
+const OUT = DEPLOY ? path.resolve(process.argv[di + 1]) : path.resolve(SRC, '../zipsuri-redesign');
+const SITE_URL = 'https://zipsurilee.com/';
+
+const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+// <script> 안에 넣는 글에서 '</script>'·'<!--'가 태그를 끝내지 못하게 (DB·블로그에서 온 글이 섞여 있음)
+const safeInline = t => String(t).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+const safeJson = v => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+const baseCss = read('base.css'), siteJs = read('site.js');
+// 문구 파일(data.js) + 실제 사례(real/cases.js, 있으면)
+// 우선순위: db/cases.js(Supabase에서 내보낸 것) > real/cases.js(로컬 이전용) > data.js 예시
+const DB = fs.existsSync(path.join(SRC, 'db/cases.js'));
+const REAL = !DB && fs.existsSync(path.join(SRC, 'real/cases.js'));
+const dataJs = read('data.js') + (DB ? '\n' + read('db/cases.js') : REAL ? '\n' + read('real/cases.js') : '');
+console.log('cases source:', DB ? 'Supabase (db/cases.js)' : REAL ? 'local (real/cases.js)' : 'example (data.js)');
+const design = read('1-clean.html');
+const designCss = design.match(/<style>([\s\S]*?)<\/style>/)[1].replace('--font:"Gothic A1",system-ui,sans-serif', '--font:"Pretendard",system-ui,sans-serif');
+if (designCss.includes('Gothic A1')) throw new Error('font swap failed');
+const CFG = { hero: 'stack', home: ['find', 'cases', 'intro'], name: '', designs: [], pheadKind: 'rail', mp: true };
+// 방문·상담 버튼 숫자 기록용: Supabase 주소 + 공개용 키(브라우저에 들어가도 되는 키). 실제 주소에서만 동작(site.js bindTrack)
+CFG.track = { u: 'https://tnfoiazemqtyjsgtvekg.supabase.co', k: 'sb_publishable_GcxaG033HB9ahwMyVDCrtQ_Owu7Jah_' };
+
+const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(dataJs, ctx);
+const D = ctx.ZD;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cut = (t, n) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const catName = id => (D.cats.find(c => c.id === id) || {}).name || '';
+const BRAND = D.brand;
+
+// 페이지 목록: key(렌더러 화면), dir(출력 폴더), 검색용 제목·설명
+const pages = [
+  { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '대기업 설비 10년 경력. 루버창·갤러리창 교체, 우수관·홈통, 물받이·누수, 무소음 트렌치, 차고문 수리. 사진 한 장으로 무료 견적.' },
+  { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '대기업 기술팀 설비담당 10년. 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
+  { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·트렌치·차고문 – ${BRAND}`, desc: `${D.cats.map(c => c.name).join(', ')}. 분야별 작업 내용과 최근 시공 사례를 확인하세요.` },
+  // 분야별 페이지: 분야마다 따로 검색 결과에 걸리게 (/service/louver/ 등)
+  ...D.cats.map(c => { const n = D.cases.filter(k => k.cat === c.id).length; return { key: 'svc-' + c.id, dir: 'service/' + c.id, title: `${c.name} 시공·수리 | 서울·경기·인천 ${BRAND}`, desc: cut(`${c.desc} ${c.items.join(', ')}.${n ? ` 실제 시공 사례 ${n}건의 작업 전·후 사진.` : ''} 사진 한 장으로 무료 견적.`, 150), svc: c }; }),
+  { key: 'cases', dir: 'cases', title: `시공사례 | ${BRAND}`, desc: '실제 시공 현장의 작업 전·후 사진과 문제·해결 과정. 증상이나 장소로 나와 비슷한 사례를 찾아보세요.' },
+  ...D.cases.map(k => ({ key: 'case-' + k.id, dir: 'cases/' + k.id, title: `${cut(k.title, 60)} | ${BRAND}`, desc: cut(`${catName(k.cat)} · ${k.bld} · ${k.days} 소요. ${k.problem} ${k.solution}`, 150), kase: k })),
+  { key: 'faq', dir: 'faq', title: `자주 묻는 질문 | ${BRAND}`, desc: '견적·비용, 시공 기간, 출장 지역, A/S 등 집수리 상담 전에 많이 묻는 질문을 정리했습니다.' },
+  { key: 'privacy', dir: 'privacy', title: `개인정보처리방침 | ${BRAND}`, desc: `${BRAND} 개인정보처리방침. 홈페이지는 개인정보를 저장하지 않으며, 상담 때 받은 정보는 상담·시공 목적으로만 사용합니다.` },
+  { key: 'contact', dir: 'contact', title: `견적문의 | ${BRAND}`, desc: '현장 사진과 불편한 점을 보내주시면 원인과 필요한 작업, 대략 비용을 먼저 안내드립니다. 전화·문자·카카오톡 상담.' },
+];
+
+const urlOf = p => SITE_URL + (p.dir ? p.dir + '/' : '');
+// 카톡·문자로 링크를 보낼 때 보이는 그림: 사례는 그 사례 사진, 분야는 그 분야 최근 사례 사진, 나머지는 대표 카드(1200×630)
+const absImg = u => /^https?:/.test(u) ? u : SITE_URL + u;
+const ogImg = p => {
+  const k = p.kase || (p.svc && D.cases.filter(c => c.cat === p.svc.id && c.photos && c.photos.after && c.photos.after[0]).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]);
+  const ph = k && k.photos && k.photos.after && k.photos.after[0];
+  return ph ? `<meta property="og:image" content="${esc(absImg(ph))}">` : `<meta property="og:image" content="${SITE_URL}og-default.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`;
+};
+const jsonLd = p => {
+  const org = { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: BRAND, url: SITE_URL, logo: SITE_URL + 'apple-touch-icon.png', image: SITE_URL + 'apple-touch-icon.png', telephone: D.phone, areaServed: ['서울특별시', '경기도', '인천광역시'], description: pages[0].desc };
+  if (D.owner) org.founder = { '@type': 'Person', name: D.owner };
+  if (D.address && !/예시/.test(D.address)) org.address = { '@type': 'PostalAddress', streetAddress: D.address, addressCountry: 'KR' };
+  if (D.email && !/example\.com/.test(D.email)) org.email = D.email;
+  if (p.key === 'home') return org;
+  const crumbs = [{ n: '홈', u: SITE_URL }];
+  if (p.kase) crumbs.push({ n: '시공사례', u: SITE_URL + 'cases/' });
+  if (p.svc) crumbs.push({ n: '시공분야', u: SITE_URL + 'service/' });
+  crumbs.push({ n: p.kase ? cut(p.kase.title, 40) : p.svc ? p.svc.name : p.title.split(' | ')[0], u: urlOf(p) });
+  const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) };
+  if (!p.svc) return bc;
+  const { '@context': _, ...prov } = org;
+  return [{ '@context': 'https://schema.org', '@type': 'Service', name: p.svc.name, serviceType: p.svc.name, description: p.desc, url: urlOf(p), areaServed: org.areaServed, provider: prov }, bc];
+};
+
+// 배포할 때 예시 값이 남아 있으면 멈춤 (관리자 페이지에서 실제 값으로 바꾸거나 비워야 함)
+const placeholders = ['phone', 'biz', 'hours', 'address', 'email'].filter(k => /예시|example\.com|1234-5678|000-00-00000/.test(String(D[k] || '')));
+if (placeholders.length) {
+  const msg = `예시 값이 남아 있음: ${placeholders.join(', ')} → 관리자 페이지 '상호·연락처'에서 실제 값으로 바꾸거나 비우세요`;
+  if (DEPLOY) throw new Error(msg); else console.warn('⚠ ' + msg);
+}
+fs.mkdirSync(OUT, { recursive: true });
+// 예전 단일 파일 결과물·이전 빌드 정리 (출력 폴더 안의 우리 산출물만)
+for (const d of ['about', 'service', 'cases', 'faq', 'contact', 'assets']) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+if (REAL) fs.cpSync(path.join(SRC, 'real/assets'), path.join(OUT, 'assets'), { recursive: true });
+
+pages.push({ key: 'notfound', dir: '', file: '404.html', title: `페이지를 찾을 수 없습니다 | ${BRAND}`, desc: '주소가 바뀌었거나 정리된 페이지입니다.', noindex: true, nositemap: true });
+for (const p of pages) {
+  const seo = (D.seo || {})[p.key] || {};   // 관리자 페이지에서 고친 검색엔진용 제목·설명
+  if (seo.title) p.title = seo.title;
+  if (seo.desc) p.desc = seo.desc;
+  const depth = p.dir ? p.dir.split('/').length : 0;
+  const root = p.key === 'notfound' ? (DEPLOY ? '/' : './') : depth ? '../'.repeat(depth) : './';
+  const cfg = { ...CFG, page: p.key, root, idx: !DEPLOY };
+  const c = { console }; c.window = c; vm.createContext(c);
+  vm.runInContext(dataJs, c);
+  c.ZCFG = { ...cfg, prerender: true };
+  vm.runInContext(siteJs, c);
+  const body = c.ZR.shellHTML(c.ZR.pageHTML(p.key));
+  const bodyPage = p.kase ? 'case' : p.svc ? 'svc' : p.key;
+  const html = `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8f6">
+<link rel="icon" href="${root}favicon.ico" sizes="32x32">
+<link rel="icon" href="${root}favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
+<title>${esc(p.title)}</title>
+<meta name="description" content="${esc(p.desc)}">
+${p.noindex ? '' : `<link rel="canonical" href="${urlOf(p)}">`}
+<meta property="og:type" content="${p.kase ? 'article' : 'website'}">
+<meta property="og:site_name" content="${esc(BRAND)}">
+<meta property="og:title" content="${esc(p.title)}">
+<meta property="og:description" content="${esc(p.desc)}">
+<meta property="og:url" content="${urlOf(p)}">
+<meta property="og:locale" content="ko_KR">
+${ogImg(p)}
+<meta name="twitter:card" content="summary_large_image">${p.noindex ? '\n<meta name="robots" content="noindex">' : ''}
+<script type="application/ld+json">${safeJson(jsonLd(p))}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+${baseCss}
+</style>
+<style>${designCss}</style>
+</head>
+<body data-page="${bodyPage}">
+${body}
+<script>window.ZCFG=${safeJson(cfg)}</script>
+<script>
+${safeInline(dataJs)}
+</script>
+<script>
+${safeInline(siteJs)}
+</script>
+</body>
+</html>
+`;
+  const dir = path.join(OUT, p.dir);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, p.file || 'index.html'), html);
+}
+
+// 검색엔진용 파일
+const today = new Date().toISOString().slice(0, 10);
+const lastmod = p => p.kase ? p.kase.date.replace(/\./g, '-') : today;
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.filter(p => !p.nositemap).map(p => `  <url><loc>${urlOf(p)}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);  // 관리자 페이지는 인터넷에 없으므로 /admin 줄 불필요
+// 사이트 아이콘: brand/ 폴더의 로고 (B안 라임 동그라미 + 휴대폰 홈 화면용 PNG)
+for (const f of ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-192.png', 'apple-touch-icon.png', 'og-default.png']) fs.copyFileSync(path.join(SRC, 'brand', f), path.join(OUT, f));
+// 검색엔진 소유 확인 파일(네이버 서치어드바이저 등): 그대로 최상위에 둠 — 지우면 소유 확인이 풀림
+const VER = path.join(SRC, 'verify'); if (fs.existsSync(VER)) for (const f of fs.readdirSync(VER)) if (/^(naver|google)[\w-]*\.html$/.test(f)) fs.copyFileSync(path.join(VER, f), path.join(OUT, f));
+if (DEPLOY) fs.writeFileSync(path.join(OUT, 'CNAME'), 'zipsurilee.com\n');
+console.log(`${pages.length} pages → ${OUT}`);
