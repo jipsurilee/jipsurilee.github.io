@@ -45,7 +45,7 @@ const pages = [
   { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '대기업 기술팀 설비담당 10년. 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
   { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·트렌치·차고문 – ${BRAND}`, desc: `${D.cats.map(c => c.name).join(', ')}. 분야별 작업 내용과 최근 시공 사례를 확인하세요.` },
   // 분야별 페이지: 분야마다 따로 검색 결과에 걸리게 (/service/louver/ 등)
-  ...D.cats.map(c => { const n = D.cases.filter(k => k.cat === c.id).length; return { key: 'svc-' + c.id, dir: 'service/' + c.id, title: `${c.name} 시공·수리 | 서울·경기·인천 ${BRAND}`, desc: cut(`${c.desc} ${c.items.join(', ')}.${n ? ` 실제 시공 사례 ${n}건의 작업 전·후 사진.` : ''} 사진 한 장으로 무료 견적.`, 150), svc: c }; }),
+  ...D.cats.map(c => { const n = D.cases.filter(k => k.cat === c.id).length; const K = (D.svcKeywords || {})[c.id] || {}, aka = (K.aka || []).filter(a => !c.name.includes(a)).slice(0, 2); return { key: 'svc-' + c.id, dir: 'service/' + c.id, title: `${c.name} 시공·수리${aka.length ? ` (${aka.join('·')})` : ''} | 서울·경기·인천 ${BRAND}`, desc: cut(`${c.desc} ${(K.sym || c.items).slice(0, 4).join(', ')}.${n ? ` 실제 시공 사례 ${n}건의 작업 전·후 사진.` : ''} 사진 한 장으로 무료 견적.`, 150), svc: c, kw: K }; }),
   { key: 'cases', dir: 'cases', title: `시공사례 | ${BRAND}`, desc: '실제 시공 현장의 작업 전·후 사진과 문제·해결 과정. 증상이나 장소로 나와 비슷한 사례를 찾아보세요.' },
   ...D.cases.map(k => ({ key: 'case-' + k.id, dir: 'cases/' + k.id, title: `${cut(k.title, 60)} | ${BRAND}`, desc: cut(`${catName(k.cat)} · ${k.bld} · ${k.days} 소요. ${k.problem} ${k.solution}`, 150), kase: k })),
   { key: 'faq', dir: 'faq', title: `자주 묻는 질문 | ${BRAND}`, desc: '견적·비용, 시공 기간, 출장 지역, A/S 등 집수리 상담 전에 많이 묻는 질문을 정리했습니다.' },
@@ -74,7 +74,7 @@ const jsonLd = p => {
   const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) };
   if (!p.svc) return bc;
   const { '@context': _, ...prov } = org;
-  return [{ '@context': 'https://schema.org', '@type': 'Service', name: p.svc.name, serviceType: p.svc.name, description: p.desc, url: urlOf(p), areaServed: org.areaServed, provider: prov }, bc];
+  return [{ '@context': 'https://schema.org', '@type': 'Service', name: p.svc.name, serviceType: p.svc.name, ...(p.kw && p.kw.aka && p.kw.aka.length ? { alternateName: p.kw.aka } : {}), description: p.desc, url: urlOf(p), areaServed: org.areaServed, provider: prov }, bc];
 };
 
 // 배포할 때 예시 값이 남아 있으면 멈춤 (관리자 페이지에서 실제 값으로 바꾸거나 비워야 함)

@@ -115,7 +115,7 @@
   const cov = (k, r) => k.photos && k.photos[r] && k.photos[r][0];
   const SZ_HALF = '(max-width:860px) 48vw, 200px';
   const splitK = k => cov(k, 'before') && cov(k, 'after') ? `<div class="split"><div>${IMG(cov(k, 'before'), k.title + ' 작업 전', 0, SZ_HALF)}<span>전</span></div><div>${IMG(cov(k, 'after'), k.title + ' 작업 후', 0, SZ_HALF)}<span>후</span></div></div>` : split(k.kind);
-  const baK = (k, cls, eager = 1, sizes = '(max-width:640px) 100vw, 600px') => cov(k, 'before') && cov(k, 'after') ? baBox(IMG(cov(k, 'before'), k.title + ' 작업 전', eager, sizes), IMG(cov(k, 'after'), k.title + ' 작업 후', eager, sizes), cls, k.title + ' 작업 전후 비교') : ba(k.kind, cls);
+  const baK = (k, cls, eager = 1, sizes = '(max-width:640px) 100vw, 600px') => cov(k, 'before') && cov(k, 'after') ? baBox(IMG(cov(k, 'before'), cat(k.cat).name + ' ' + k.title + ' 작업 전', eager, sizes), IMG(cov(k, 'after'), cat(k.cat).name + ' ' + k.title + ' 작업 후', eager, sizes), cls, k.title + ' 작업 전후 비교') : ba(k.kind, cls);
   const split = kind => `<div class="split"><div>${photo(kind, 0)}<span>전</span></div><div>${photo(kind, 1)}<span>후</span></div></div>`;
 
   /* ---------- 공통 조각 (화면 문구는 전부 T = D.text, 관리자 페이지 "사이트 문구"에서 수정) ---------- */
@@ -611,13 +611,15 @@
   }
 
   /* 분야별 페이지 (/service/louver/ 등): 그 분야 검색에 걸리는 독립 페이지 — 소개 · 작업 목록 · 사례 전체 · 관련 질문 · 다른 분야 */
+  /* 분야 페이지의 '이렇게도 불러요 · 이런 증상이면' (손님이 쓰는 말 = 검색어. 화면에 작게, 실제로 보이는 글) */
+  const kwBlock = id => { const K = (D.svcKeywords || {})[id]; if (!K) return ''; return `<div class="svd-kw">${K.aka && K.aka.length ? `<p><b>${t('svd_aka', '이렇게도 불러요')}</b> ${K.aka.map(esc).join(' · ')}</p>` : ''}${K.sym && K.sym.length ? `<p><b>${t('svd_sym', '이런 증상이면 상담하세요')}</b></p><ul>${K.sym.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`; };
   function svcPage(id) {
     const c = cat(id), list = D.cases.filter(k => k.cat === c.id).sort(byDate);
     const words = c.name.split(/[·,\s]+/).filter(w => w.length >= 2 && !/^(기타|및|외부작업)$/.test(w));
     const faqs = words.length ? D.faq.filter(f => words.some(w => (f.q + f.a).includes(w))).slice(0, 5) : [];
     const intro = String(c.intro || (D.svcIntro || {})[c.id] || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
     return `<section class="phead"><div class="phead-bg">${pimg('service')}</div><div class="in"><p class="crumb"><a href="${U('home')}">${t('nav_home')}</a> <span>›</span> <a href="${U('service')}">${t('nav_service')}</a> <span>›</span> <b>${esc(c.name)}</b></p><h1>${esc(c.name)}</h1><p class="phead-d">${esc(c.desc)}</p></div></section>
-    <section class="sec"><div class="in cd-in"><div class="cd-main svd-main"><h2>${t('svd_items', '이런 작업을 합니다')}</h2>${intro.map(x => `<p>${esc(x)}</p>`).join('')}<ul class="svc-items">${c.items.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul></div>
+    <section class="sec"><div class="in cd-in"><div class="cd-main svd-main"><h2>${t('svd_items', '이런 작업을 합니다')}</h2>${intro.map(x => `<p>${esc(x)}</p>`).join('')}<ul class="svc-items">${c.items.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul>${kwBlock(c.id)}</div>
       <aside class="cd-side"><div class="cd-ask"><b>${esc(c.name)} ${t('svd_ask_title', '상담')}</b><p>${t('cd_ask_desc')}</p><a class="btn-cta" href="${U('contact')}">${t('cd_ask_btn')}</a>${telBtn('')}</div></aside></div></section>
     <section class="sec alt"><div class="in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_cases', '시공 사례')} ${list.length}${t('unit_case', '건')}</h2><p>${t('svd_cases_desc', '실제 현장의 작업 전·후 사진입니다. 가운데 손잡이를 밀어 비교해 보세요.')}</p></div>
       ${list.length ? `<div class="cards">${list.slice(0, 12).map(k => card(k)).join('')}</div>${list.length > 12 ? `<p class="svd-all"><a class="btn-line" href="${U('cases')}?cat=${c.id}">${t('svd_all', '이 분야 사례 모두 보기')} ${list.length}${t('unit_case', '건')}</a></p>` : ''}` : `<p class="svd-empty">${t('svd_empty', '사례를 정리하고 있습니다. 사진 한 장으로 먼저 상담해 보세요.')}</p>`}</div></section>
