@@ -243,7 +243,7 @@
     const rel = D.cases.filter(x => x.cat === k.cat && x.id !== k.id).slice(0, 4);
     return `<section class="cd-head"><div class="in"><p class="crumb"><a href="${U('home')}">${t('nav_home')}</a> <span>›</span> <a href="${U('cases')}">${t('nav_cases')}</a> <span>›</span> <b>${esc(c.name)}</b></p>${MP ? `<a class="tag" href="${U('svc-' + c.id)}">${esc(c.name)}</a>` : `<span class="tag">${esc(c.name)}</span>`}<h1>${esc(k.title)}</h1><p class="meta">${meta(k)}</p></div></section>
     <section class="sec cd"><div class="in cd-in"><div class="cd-main">${baK(k, 'ba-big')}<p class="cd-hint">${t('cd_hint')}</p>
-      ${k.videos && (k.videos.before || k.videos.after) ? `<div class="cd-block"><h2>${t('cd_videos')}</h2><div class="cd-videos">${['before', 'after'].filter(r => k.videos[r]).map(r => `<figure><video controls playsinline preload="none" src="${AS(k.videos[r])}"${cov(k, r) ? ` poster="${AS(th(cov(k, r)))}"` : ''}></video><figcaption>${r === 'before' ? '작업 전' : '작업 후'}</figcaption></figure>`).join('')}</div></div>` : ''}
+      ${k.videos && (k.videos.before || k.videos.after) ? `<div class="cd-block"><h2>${t('cd_videos')}</h2><div class="cd-videos">${['before', 'after'].filter(r => k.videos[r]).map(r => `<figure><video controls muted loop playsinline preload="none" data-auto src="${AS(k.videos[r])}"${cov(k, r) ? ` poster="${AS(th(cov(k, r)))}"` : ''}></video><figcaption>${r === 'before' ? '작업 전' : '작업 후'}</figcaption></figure>`).join('')}</div></div>` : ''}
       ${k.problem ? `<div class="cd-block cd-prob"><h2>${t('cd_problem')}</h2><p>${esc(k.problem)}</p></div>` : ''}
       ${k.solution ? `<div class="cd-block cd-sol"><h2>${t('cd_solution')}</h2><p>${esc(k.solution)}</p></div>` : ''}
       <div class="cd-block"><h2>${t('cd_flow')}</h2><ol class="cd-flow">${k.work.map((w, j) => `<li><h3><span>${j + 1}</span>${esc(w)}</h3><div class="step-pics">${(k.steps && k.steps[j] ? k.steps[j].pics : [0, 1, 2]).map((pp, x) => `<button type="button" class="zoom" data-zoom${typeof pp === 'string' ? ` data-full="${AS(pp)}"` : ''} aria-label="${esc(w)} 사진 ${x + 1} 크게 보기">${typeof pp === 'string' ? IMG(pp, w + ' 사진 ' + (x + 1), 0, '(max-width:600px) 46vw, 200px') : photo(k.kind, j >= k.work.length / 2 ? 1 : 0)}</button>`).join('')}</div></li>`).join('')}</ol></div>
@@ -375,6 +375,7 @@
     const m = h.match(/^case-(\d+)$/);
     const key = m ? 'cases' : (P[h] ? h : 'home');
     document.getElementById('view').innerHTML = m ? caseDetail(+m[1]) : P[key]();
+    autoVid();
     document.body.dataset.page = m ? 'case' : key;
     document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === key));
     document.querySelectorAll('[data-sw]').forEach(a => { a.href = a.dataset.sw + location.hash; });
@@ -543,8 +544,27 @@
     }, true);
   }
 
+  /* 사례 영상: 화면에 보이면 소리 없이 자동 재생, 벗어나면 멈춤 (브라우저는 소리 없는 영상만 자동 재생 허용).
+     직접 멈춘 영상은 다시 틀지 않음. 움직임 줄이기·데이터 절약 설정이면 자동 재생 안 함 */
+  let vio = null;
+  function autoVid() {
+    if (!('IntersectionObserver' in window)) return;
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return; } catch (_) { }
+    vio = vio || new IntersectionObserver(es => es.forEach(en => {
+      const v = en.target; if (v.dataset.stop) return;
+      if (en.isIntersecting) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => { }); }
+      else if (!v.paused) { v.dataset.self = '1'; v.pause(); }
+    }), { threshold: .5 });
+    document.querySelectorAll('video[data-auto]:not([data-seen])').forEach(v => {
+      v.dataset.seen = '1'; v.muted = true;
+      v.addEventListener('pause', () => { if (v.dataset.self) delete v.dataset.self; else if (!v.ended) v.dataset.stop = '1'; });
+      vio.observe(v);
+    });
+  }
+
   function bind() {
     bindTrack();
+    autoVid();
     bindLayers();
     document.addEventListener('pointerdown', baDrag);
     document.addEventListener('click', e => {
