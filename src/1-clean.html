@@ -264,7 +264,13 @@ h1,h2,h3{font-weight:800}
 .hs-cap i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .hs-ask{padding:22px 22px 20px}
 .hs-ask b{font-size:20px}
-@media (max-width:860px){.hs-panel .ba-hs{aspect-ratio:4/5}.hs-panel[role=tabpanel]{max-width:max(280px,calc(68svh * .8))}}
+@media (max-width:860px){  /* 휴대폰·태블릿: 대표 사례는 가로로 넓고 세로는 짧게, 아래 상담 상자는 한 줄로 작게 */
+  .hs-panel .ba-hs{aspect-ratio:4/3}.hs-panel[role=tabpanel]{max-width:none}
+  .hs-cap{padding:12px 16px 14px}
+  .hs-ask{margin-top:10px;padding:14px 18px;border-radius:16px;gap:10px}
+  .hs-ask b{font-size:16px;line-height:1.35}
+  .hs-ask span{font-size:14px}
+}
 
 /* 시공사례 페이지 카드: 덜 길게. 사진은 정사각(1:1)으로 보여주고(원본 3:4는 그대로), PC 4열 · 태블릿 3열 · 휴대폰 2열 */
 :is(#case-grid,.cg) .ba-card{aspect-ratio:1/1}
@@ -289,7 +295,6 @@ h1,h2,h3{font-weight:800}
   body{font-size:16px}
   .hero-stack h1{font-size:clamp(26px,7.4vw,34px)}
   .hs-side p{font-size:15px}
-  .hs-panel[role=tabpanel]{max-width:min(300px,100%);margin-inline:auto}
   .cd-head h1{font-size:22px}
   .cd-block h2{font-size:19px}
   .cd-block p,.ai-txt p,.svc-txt>p{font-size:15px;line-height:1.7}
