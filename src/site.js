@@ -247,6 +247,7 @@
       ${k.problem ? `<div class="cd-block cd-prob"><h2>${t('cd_problem')}</h2><p>${esc(k.problem)}</p></div>` : ''}
       ${k.solution ? `<div class="cd-block cd-sol"><h2>${t('cd_solution')}</h2><p>${esc(k.solution)}</p></div>` : ''}
       <div class="cd-block"><h2>${t('cd_flow')}</h2><ol class="cd-flow">${k.work.map((w, j) => `<li><h3><span>${j + 1}</span>${esc(w)}</h3><div class="step-pics">${(k.steps && k.steps[j] ? k.steps[j].pics : [0, 1, 2]).map((pp, x) => `<button type="button" class="zoom" data-zoom${typeof pp === 'string' ? ` data-full="${AS(pp)}"` : ''} aria-label="${esc(w)} 사진 ${x + 1} 크게 보기">${typeof pp === 'string' ? IMG(pp, w + ' 사진 ' + (x + 1), 0, '(max-width:600px) 46vw, 200px') : photo(k.kind, j >= k.work.length / 2 ? 1 : 0)}</button>`).join('')}</div></li>`).join('')}</ol></div>
+      ${k.faqs && k.faqs.length ? `<div class="cd-block cd-faq"><h2>${t('cd_faq', '자주 묻는 질문')}</h2><div class="faq">${k.faqs.map((f, i) => faqItem({ q: f.q, a: f.a }, !i)).join('')}</div></div>` : ''}
       ${k.blog ? `<a class="cd-blog" href="${esc(k.blog)}" target="_blank" rel="noopener" data-blog>${ic('blog')}<span><b>${t('cd_blog')}</b><em>${t('cd_blog_desc')}</em></span>${ic('arrow')}</a>` : ''}
     </div><aside class="cd-side"><dl class="cd-info"><div><dt>${t('cd_cat')}</dt><dd>${MP ? `<a href="${U('svc-' + c.id)}">${esc(c.name)}</a>` : esc(c.name)}</dd></div><div><dt>${t('cd_bld')}</dt><dd>${esc(k.bld)}</dd></div><div><dt>${t('cd_dur')}</dt><dd>${esc(dur(k))}</dd></div></dl>
       <div class="cd-ask"><b>${t('cd_ask_title')}</b><p>${t('cd_ask_desc')}</p><a class="btn-cta" href="${U('contact')}">${t('cd_ask_btn')}</a>${telBtn('')}</div></aside></div></section>
@@ -274,11 +275,23 @@
       ${S('8. 시행일', `<p>이 방침은 ${t('privacy_date', '2026년 12월 2일')}부터 시행합니다. 내용이 바뀌면 이 페이지에 알립니다.</p>`)}
     </div></section>`;
   };
+  /* 자주 묻는 질문: 공통 질문 + 시공분야별 질문(각 사례 블로그 글 맨 아래 'Q&A'에서 가져옴). 위쪽 탭으로 분야만 골라 보기 */
+  const faqGroups = () => {
+    const g = [];
+    if (D.faq.length) g.push({ key: '_', name: t('faq_common', '견적·일정 등 공통'), list: D.faq.map(f => ({ q: f.q, a: f.a, c: f.c })) });
+    D.cats.forEach(c => {
+      const seen = new Set(), list = [];
+      D.cases.filter(k => k.cat === c.id).sort(byDate).forEach(k => (k.faqs || []).forEach(f => { if (f.q && !seen.has(f.q)) { seen.add(f.q); list.push({ q: f.q, a: f.a, id: k.id }); } }));
+      if (list.length) g.push({ key: c.id, name: c.name, list });
+    });
+    return g;
+  };
+  const faqItem = (f, open) => `<details${open ? ' open' : ''}><summary>${f.c ? `<span class="fq-c">${esc(f.c)}</span>` : ''}<span class="fq-q">Q. ${esc(f.q)}</span></summary><p>${esc(f.a)}</p>${f.id ? `<a class="fq-case" href="${U('case-' + f.id)}">${t('faq_case', '이 질문이 나온 시공 사례 보기')} ${ic('arrow')}</a>` : ''}</details>`;
   P.faq = () => {
-    const cats = [...new Set(D.faq.map(f => f.c))];
-    const list = D.faq;  /* 분류 칩은 숨김/보임만 바꿈 (펼친 질문이 접히지 않게) */
+    const G = faqGroups(), n = G.reduce((a, g) => a + g.list.length, 0);
     return phead('faq')
-      + `<section class="sec"><div class="in faq-in"><div class="chips"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}</button>${cats.map(c => `<button type="button" data-fq="${esc(c)}" aria-pressed="${fq === c}">${esc(c)}</button>`).join('')}</div><div class="faq">${list.map((f, i) => `<details data-c="${esc(f.c)}"${fq && f.c !== fq ? ' hidden' : ''} ${i ? '' : 'open'}><summary><span class="fq-c">${esc(f.c)}</span><span class="fq-q">Q. ${esc(f.q)}</span></summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+      + `<section class="sec"><div class="in faq-in"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
+      ${G.map((g, gi) => `<div class="fq-g" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => faqItem(f, !gi && !i)).join('')}</div></div>`).join('')}
       <div class="faq-more"><b>${t('faq_more_title')}</b><span>${t('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
   };
 
@@ -562,6 +575,13 @@
     });
   }
 
+  function setFq(v) {
+    fq = v;
+    document.querySelectorAll('[data-fq]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fq === fq)));
+    document.querySelectorAll('.fq-g').forEach(d => { d.hidden = !!fq && d.dataset.c !== fq; });
+    const on = document.querySelector('.fq-tabs [aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
   function bind() {
     bindTrack();
     autoVid();
@@ -595,9 +615,7 @@
       if (t.dataset.reset !== undefined) { filter = 'all'; q = ''; bld = ''; updateGrid(); return; }
       if (t.dataset.f) { filter = t.dataset.f; updateGrid(); return; }
       if (t.dataset.fq !== undefined) {
-        fq = t.dataset.fq;
-        document.querySelectorAll('[data-fq]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fq === fq)));
-        document.querySelectorAll('.faq details').forEach(d => { d.hidden = !!fq && d.dataset.c !== fq; });
+        setFq(t.dataset.fq);
         return;
       }
       if (t.dataset.fi) {
@@ -637,14 +655,15 @@
   function svcPage(id) {
     const c = cat(id), list = D.cases.filter(k => k.cat === c.id).sort(byDate);
     const words = c.name.split(/[·,\s]+/).filter(w => w.length >= 2 && !/^(기타|및|외부작업)$/.test(w));
-    const faqs = words.length ? D.faq.filter(f => words.some(w => (f.q + f.a).includes(w))).slice(0, 5) : [];
+    const own = (faqGroups().find(g => g.key === c.id) || { list: [] }).list;
+    const faqs = own.length ? own.slice(0, 5) : words.length ? D.faq.filter(f => words.some(w => (f.q + f.a).includes(w))).slice(0, 5) : [];
     const intro = String(c.intro || (D.svcIntro || {})[c.id] || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
     return `<section class="phead"><div class="phead-bg">${pimg('service')}</div><div class="in"><p class="crumb"><a href="${U('home')}">${t('nav_home')}</a> <span>›</span> <a href="${U('service')}">${t('nav_service')}</a> <span>›</span> <b>${esc(c.name)}</b></p><h1>${esc(c.name)}</h1><p class="phead-d">${esc(c.desc)}</p></div></section>
     <section class="sec"><div class="in cd-in"><div class="cd-main svd-main"><h2>${t('svd_items', '이런 작업을 합니다')}</h2>${intro.map(x => `<p>${esc(x)}</p>`).join('')}<ul class="svc-items">${c.items.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul>${kwBlock(c.id)}</div>
       <aside class="cd-side"><div class="cd-ask"><b>${esc(c.name)} ${t('svd_ask_title', '상담')}</b><p>${t('cd_ask_desc')}</p><a class="btn-cta" href="${U('contact')}">${t('cd_ask_btn')}</a>${telBtn('')}</div></aside></div></section>
     <section class="sec alt"><div class="in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_cases', '시공 사례')} ${list.length}${t('unit_case', '건')}</h2><p>${t('svd_cases_desc', '실제 현장의 작업 전·후 사진입니다. 가운데 손잡이를 밀어 비교해 보세요.')}</p></div>
       ${list.length ? `<div class="cg"><div class="cards">${list.slice(0, 12).map(k => card(k)).join('')}</div></div>${list.length > 12 ? `<p class="svd-all"><a class="btn-line" href="${U('cases')}?cat=${c.id}">${t('svd_all', '이 분야 사례 모두 보기')} ${list.length}${t('unit_case', '건')}</a></p>` : ''}` : `<p class="svd-empty">${t('svd_empty', '사례를 정리하고 있습니다. 사진 한 장으로 먼저 상담해 보세요.')}</p>`}</div></section>
-    ${faqs.length ? `<section class="sec"><div class="in faq-in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_faq', '자주 묻는 질문')}</h2></div><div class="faq">${faqs.map((f, i) => `<details ${i ? '' : 'open'}><summary><span class="fq-c">${esc(f.c)}</span><span class="fq-q">Q. ${esc(f.q)}</span></summary><p>${esc(f.a)}</p></details>`).join('')}</div><p class="svd-all"><a class="btn-line" href="${U('faq')}">${t('svd_faq_all', '자주 묻는 질문 전체 보기')}</a></p></div></section>` : ''}
+    ${faqs.length ? `<section class="sec"><div class="in faq-in"><div class="sec-h"><h2>${esc(c.name)} ${t('svd_faq', '자주 묻는 질문')}</h2></div><div class="faq">${faqs.map((f, i) => faqItem(f, !i)).join('')}</div><p class="svd-all"><a class="btn-line" href="${U('faq')}${own.length ? '?c=' + c.id : ''}">${t('svd_faq_all', '자주 묻는 질문 전체 보기')}</a></p></div></section>` : ''}
     <section class="sec${faqs.length ? ' alt' : ''}"><div class="in"><div class="sec-h"><h2>${t('svd_others', '다른 시공분야')}</h2></div><div class="svd-others">${D.cats.filter(x => x.id !== c.id).map(x => `<a href="${U('svc-' + x.id)}"><span class="sc-ic">${ic(x.kind)}</span><b>${esc(x.name)}</b><em>${esc(x.desc)}</em>${ic('arrow')}</a>`).join('')}</div></div></section>`;
   }
   const pageHTML = key => { const m = String(key).match(/^case-(\d+)$/), sv = String(key).match(/^svc-([a-z]+)$/); return m ? caseDetail(+m[1]) : sv ? svcPage(sv[1]) : P[key](); };
@@ -659,6 +678,7 @@
       if (D.cases.some(k => k.bld === sp.get('bld'))) bld = sp.get('bld');
       document.getElementById('view').innerHTML = P.cases();
     }
+    if (C.page === 'faq' && sp.get('c') && document.querySelector(`.fq-g[data-c="${String(sp.get('c')).replace(/[^a-z_]/g, '')}"]`)) setFq(String(sp.get('c')).replace(/[^a-z_]/g, ''));
     bind();
     if (fromURL) requestAnimationFrame(() => toResults(false));
     /* 휴대폰 대표 사례 탭 2·3번 사진을 미리 받아 둠 (탭을 눌렀을 때 빈 화면이 잠깐 보이지 않게) */

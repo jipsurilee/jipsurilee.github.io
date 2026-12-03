@@ -294,6 +294,14 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .faq details[open] summary::after{transform:rotate(-135deg)}
 .fq-c{flex:none;font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-soft);padding:3px 10px;border-radius:6px}
 .faq details p{margin:0;padding:0 8px 26px;color:var(--sub);font-size:17px}
+.fq-tabs{position:sticky;top:var(--gnb-h,76px);z-index:5;background:var(--bg);padding:10px 0}
+.fq-g{margin-top:36px}
+.fq-g[hidden]{display:none}
+.fq-h{margin:0;font-size:18px;font-weight:800;color:var(--acc)}
+.fq-g .faq{margin-top:14px}
+.fq-case{display:inline-flex;align-items:center;gap:6px;margin:-12px 8px 24px;font-size:15px;font-weight:700;color:var(--acc)}
+.fq-case svg{width:16px;height:16px}
+@media (max-width:760px){.fq-tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:10px 20px;scrollbar-width:none}.fq-tabs::-webkit-scrollbar{display:none}.fq-tabs button{flex:none}}
 .faq-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:40px;background:var(--bg2);border-radius:var(--r);padding:24px 28px}
 .faq-more b{font-size:18px}
 .faq-more span{color:var(--sub);margin-right:auto}

@@ -21,7 +21,7 @@ const KIND: Record<string, string> = { louver: "louver", leak: "leak", pipe: "pi
   if (Array.isArray(cc?.value)) for (const c of cc.value as any[]) KIND[String(c.id)] = String(c.kind || "rail"); }
 
 const { data, error } = await sb.from("cases")
-  .select("id, title, category, building, duration, problem, solution, blog_url, featured, featured_order, published_at, case_steps(id, position, title), case_photos(step_id, role, position, is_cover, media, path_detail)")
+  .select("id, title, category, building, duration, problem, solution, blog_url, faqs, featured, featured_order, published_at, case_steps(id, position, title), case_photos(step_id, role, position, is_cover, media, path_detail)")
   .eq("status", "published").order("published_at", { ascending: true });
 if (error) throw new Error(`사례 읽기 실패: ${error.message}`);
 
@@ -39,6 +39,7 @@ const cases = (data ?? []).map((c: any) => {
     id: c.id, cat: c.category, kind: KIND[c.category] ?? "rail", title: c.title, bld: c.building, days: c.duration ?? "",
     date: c.published_at, problem: c.problem, solution: c.solution, blog: c.blog_url, region: "",
     work: steps.map((s: any) => s.title), steps, photos: { before: role("before"), after: role("after") }, videos,
+    faqs: (Array.isArray(c.faqs) ? c.faqs : []).filter((f: any) => f?.q && f?.a).slice(0, 20).map((f: any) => ({ q: String(f.q).slice(0, 200), a: String(f.a).slice(0, 1000) })),
   };
 });
 const featured = (data ?? []).filter((c: any) => c.featured).sort((a: any, b: any) => (a.featured_order ?? 99) - (b.featured_order ?? 99)).map((c: any) => c.id);
