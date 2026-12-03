@@ -109,7 +109,7 @@
   const ba = (kind, cls = '') => baBox(photo(kind, 0), photo(kind, 1), cls, '작업 전후 비교');
   /* 실제 사진: 사례에 photos가 있으면 <img>, 없으면 예시 그림 */
   const AS = src => /^https?:/.test(src) ? src : ROOT + src;  /* Supabase 주소(https)는 그대로, 로컬 파일은 상대경로 */
-  const th = p => /-d\.(webp|jpg)$/.test(p) ? p.replace(/-d\.(webp|jpg)$/, '-t.$1') : p.replace(/\.jpg$/, '-t.jpg');  /* 관리자용(브라우저)에서 WebP를 못 만들면 JPG로 저장됨 */
+  const th = p => /\.pstatic\.net\//.test(p) ? p.replace(/\?type=\w+$/, '?type=w400') : /-d\.(webp|jpg)$/.test(p) ? p.replace(/-d\.(webp|jpg)$/, '-t.$1') : p.replace(/\.jpg$/, '-t.jpg');  /* 관리자용(브라우저)에서 WebP를 못 만들면 JPG로 저장됨 */
   /* sizes를 주면 목록용(360)·상세용(1080) 중 화면에 맞는 것을 브라우저가 고름 */
   const IMG = (src, alt = '', eager, sizes) => `<img class="pic" src="${esc(AS(sizes ? th(src) : src))}"${sizes ? ` srcset="${esc(AS(th(src)))} 360w, ${esc(AS(src))} 1080w" sizes="${sizes}"` : ''} alt="${esc(alt)}" width="1080" height="1440" ${eager ? 'fetchpriority="high" ' : 'loading="lazy" '}decoding="async">`;
   const cov = (k, r) => k.photos && k.photos[r] && k.photos[r][0];
@@ -582,8 +582,17 @@
     const on = document.querySelector('.fq-tabs [aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
+  /* 블로그(네이버)에서 바로 불러오는 사진·영상이 안 열리면(블로그 글 삭제·네이버 정책 변경) 빈 칸 대신 그 자리를 숨김 */
+  function bindBlogMediaGuard() {
+    document.addEventListener('error', e => {
+      const t = e.target; if (!t || !/^(IMG|VIDEO)$/.test(t.tagName) || !/\.pstatic\.net\//.test(t.currentSrc || t.src || '')) return;
+      const box = t.closest('button.zoom, figure') || t; box.hidden = true; box.style.display = 'none';
+    }, true);
+  }
+
   function bind() {
     bindTrack();
+    bindBlogMediaGuard();
     autoVid();
     bindLayers();
     document.addEventListener('pointerdown', baDrag);

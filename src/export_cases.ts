@@ -15,6 +15,7 @@ const KEY = Deno.env.get("SUPABASE_SECRET_KEY") ?? env.SUPABASE_SECRET_KEY;
 if (!KEY) throw new Error("SUPABASE_SECRET_KEY가 없습니다");
 const sb = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const PUB = `${URL_}/storage/v1/object/public/case-photos/`;
+const pu = (p: string) => /^https:\/\//.test(p) ? p : PUB + p;  /* 블로그 주소로 둔 사진·영상은 그대로 */
 /* 사례 카드 아이콘: 시공분야 목록(관리자 화면에서 추가·삭제 가능)의 아이콘을 따름. 목록이 없으면 처음 6개 기본값 */
 const KIND: Record<string, string> = { louver: "louver", leak: "leak", pipe: "pipe", garage: "garage", trench: "trench", etc: "rail" };
 { const { data: cc } = await sb.from("site_content").select("value").eq("key", "cats").maybeSingle();
@@ -28,13 +29,13 @@ if (error) throw new Error(`사례 읽기 실패: ${error.message}`);
 const byPos = (a: any, b: any) => a.position - b.position;
 const cases = (data ?? []).map((c: any) => {
   const imgs = c.case_photos.filter((p: any) => p.media === "image");
-  const role = (r: string) => imgs.filter((p: any) => p.role === r).sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || byPos(a, b)).map((p: any) => PUB + p.path_detail);
+  const role = (r: string) => imgs.filter((p: any) => p.role === r).sort((a: any, b: any) => Number(b.is_cover) - Number(a.is_cover) || byPos(a, b)).map((p: any) => pu(p.path_detail));
   const vid = (r: string) => c.case_photos.find((p: any) => p.media === "video" && p.role === r);
   const steps = c.case_steps.sort(byPos).map((s: any) => ({
-    title: s.title, pics: imgs.filter((p: any) => p.step_id === s.id).sort(byPos).map((p: any) => PUB + p.path_detail),
+    title: s.title, pics: imgs.filter((p: any) => p.step_id === s.id).sort(byPos).map((p: any) => pu(p.path_detail)),
   }));
   const videos: Record<string, string> = {};
-  for (const r of ["before", "after"]) { const v = vid(r); if (v) videos[r] = PUB + v.path_detail; }
+  for (const r of ["before", "after"]) { const v = vid(r); if (v) videos[r] = pu(v.path_detail); }
   return {
     id: c.id, cat: c.category, kind: KIND[c.category] ?? "rail", title: c.title, bld: c.building, days: c.duration ?? "",
     date: c.published_at, problem: c.problem, solution: c.solution, blog: c.blog_url, region: "",
