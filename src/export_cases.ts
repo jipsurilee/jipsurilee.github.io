@@ -15,7 +15,10 @@ const KEY = Deno.env.get("SUPABASE_SECRET_KEY") ?? env.SUPABASE_SECRET_KEY;
 if (!KEY) throw new Error("SUPABASE_SECRET_KEY가 없습니다");
 const sb = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const PUB = `${URL_}/storage/v1/object/public/case-photos/`;
+/* 사례 카드 아이콘: 시공분야 목록(관리자 화면에서 추가·삭제 가능)의 아이콘을 따름. 목록이 없으면 처음 6개 기본값 */
 const KIND: Record<string, string> = { louver: "louver", leak: "leak", pipe: "pipe", garage: "garage", trench: "trench", etc: "rail" };
+{ const { data: cc } = await sb.from("site_content").select("value").eq("key", "cats").maybeSingle();
+  if (Array.isArray(cc?.value)) for (const c of cc.value as any[]) KIND[String(c.id)] = String(c.kind || "rail"); }
 
 const { data, error } = await sb.from("cases")
   .select("id, title, category, building, duration, problem, solution, blog_url, featured, featured_order, published_at, case_steps(id, position, title), case_photos(step_id, role, position, is_cover, media, path_detail)")
