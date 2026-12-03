@@ -170,7 +170,7 @@
   const recent = () => D.cases.filter(k => !D.featured.includes(k.id)).sort(byDate).slice(0, 6);
   const hay = k => [k.title, k.problem, k.solution, k.work.join(' '), k.region, k.bld, cat(k.cat).name].join(' ');
   const match = k => { const h = hay(k); return q.trim().split(/\s+/).filter(Boolean).every(w => h.includes(w) || (D.syn[w] || []).some(s => h.includes(s))); };
-  const findCases = () => D.cases.filter(k => (filter === 'all' || k.cat === filter) && (!bld || k.bld === bld) && match(k));
+  const findCases = () => D.cases.filter(k => (filter === 'all' || k.cat === filter) && (!bld || k.bld === bld) && match(k)).sort(byDate);  /* 새 사례가 맨 앞 */
   const searchBox = where => `<form class="fsearch" data-search="${where}"><label class="fs-box">${ic('search')}<input id="q-${where}" value="${esc(q)}" placeholder="${esc(T.search_ph)}" autocomplete="off"></label><button class="btn-cta" type="submit">${t('search_btn')}</button></form><div class="kwchips"><span>${t('kw_label')}</span>${D.keywords.map(w => `<button type="button" data-kw="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
   const narrowed = () => filter !== 'all' || !!q.trim() || !!bld;
   const emptyCases = () => `<div class="empty-s"><b>${t('empty_title')}</b><span>${t('empty_desc')}</span><div class="btns">${narrowed() ? `<button type="button" class="btn-line" data-reset>${t('empty_reset', '조건 모두 지우기')}</button>` : ''}<a class="btn-cta" href="${U('contact')}">${ic('cam')}${t('empty_btn')}</a></div></div>`;
@@ -240,7 +240,7 @@
   function caseDetail(id) {
     const k = D.cases.find(x => x.id === id) || D.cases[0], c = cat(k.cat);
     const i = D.cases.indexOf(k), prev = D.cases[i - 1], next = D.cases[i + 1];
-    const rel = D.cases.filter(x => x.cat === k.cat && x.id !== k.id).slice(0, 4);
+    const rel = D.cases.filter(x => x.cat === k.cat && x.id !== k.id).sort(byDate).slice(0, 4);
     return `<section class="cd-head"><div class="in"><p class="crumb"><a href="${U('home')}">${t('nav_home')}</a> <span>›</span> <a href="${U('cases')}">${t('nav_cases')}</a> <span>›</span> <b>${esc(c.name)}</b></p>${MP ? `<a class="tag" href="${U('svc-' + c.id)}">${esc(c.name)}</a>` : `<span class="tag">${esc(c.name)}</span>`}<h1>${esc(k.title)}</h1><p class="meta">${meta(k)}</p></div></section>
     <section class="sec cd"><div class="in cd-in"><div class="cd-main">${baK(k, 'ba-big')}<p class="cd-hint">${t('cd_hint')}</p>
       ${k.videos && (k.videos.before || k.videos.after) ? `<div class="cd-block"><h2>${t('cd_videos')}</h2><div class="cd-videos">${['before', 'after'].filter(r => k.videos[r]).map(r => `<figure><video controls muted loop playsinline preload="none" data-auto src="${AS(k.videos[r])}"${cov(k, r) ? ` poster="${AS(th(cov(k, r)))}"` : ''}></video><figcaption>${r === 'before' ? '작업 전' : '작업 후'}</figcaption></figure>`).join('')}</div></div>` : ''}
