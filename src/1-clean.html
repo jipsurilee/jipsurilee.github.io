@@ -284,6 +284,26 @@ h1,h2,h3{font-weight:800}
   :is(#case-grid,.cg) .meta{font-size:12px}
   :is(#case-grid,.cg) .card-go{display:none}
 }
+/* 휴대폰(600px 이하): 글씨·사진을 한 단계 작게 — 한 화면에 더 많이 보이게 (입력칸 글씨는 16px 유지: 아이폰 확대 방지) */
+@media (max-width:600px){
+  body{font-size:16px}
+  .hero-stack h1{font-size:clamp(26px,7.4vw,34px)}
+  .hs-side p{font-size:15px}
+  .hs-panel[role=tabpanel]{max-width:min(300px,100%);margin-inline:auto}
+  .cd-head h1{font-size:22px}
+  .cd-block h2{font-size:19px}
+  .cd-block p,.ai-txt p,.svc-txt>p{font-size:15px;line-height:1.7}
+  .cd-flow h3{font-size:16px;gap:10px}
+  .cd-flow h3 span{width:26px;height:26px;font-size:13px}
+  .step-pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .step-pics .zoom .pic{aspect-ratio:1/1}
+  .ba.ba-big{aspect-ratio:4/5;max-width:320px}
+  .cd-videos{gap:8px}
+  .cd-videos video{aspect-ratio:1/1}
+  .faq summary{padding:15px 16px;font-size:15px}
+  .faq details p{padding:0 16px 18px;font-size:15px}
+  .card h3{font-size:15.5px}
+}
 </style>
 </head>
 <body>
