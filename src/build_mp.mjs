@@ -150,7 +150,7 @@ ${safeInline(siteJs)}
 
 // 검색엔진용 파일
 const today = new Date().toISOString().slice(0, 10);
-const lastmod = p => p.kase ? p.kase.date.replace(/\./g, '-') : today;
+const lastmod = p => { const d = p.kase ? String(p.kase.date).replace(/\./g, '-').slice(0, 10) : today; return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today; };  /* 구글 형식: YYYY-MM-DD */
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.filter(p => !p.nositemap).map(p => `  <url><loc>${urlOf(p)}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join('\n')}
