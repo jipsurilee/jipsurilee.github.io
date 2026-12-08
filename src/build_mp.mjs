@@ -66,7 +66,7 @@ const jsonLd = p => {
   if (D.owner) org.founder = { '@type': 'Person', name: D.owner };
   if (D.address && !/예시/.test(D.address)) org.address = { '@type': 'PostalAddress', streetAddress: D.address, addressCountry: 'KR' };
   if (D.email && !/example\.com/.test(D.email)) org.email = D.email;
-  if (p.key === 'home') return org;
+  if (p.key === 'home') return [org, { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: ['집수리이선생', 'zipsurilee'], url: SITE_URL }];  /* 구글 검색결과에 주소 대신 사이트 이름 표시 */
   const crumbs = [{ n: '홈', u: SITE_URL }];
   if (p.kase) crumbs.push({ n: '시공사례', u: SITE_URL + 'cases/' });
   if (p.svc) crumbs.push({ n: '시공분야', u: SITE_URL + 'service/' });
@@ -112,6 +112,7 @@ for (const p of pages) {
 <link rel="icon" href="${root}favicon.ico?v=3" sizes="32x32">
 <link rel="icon" href="${root}favicon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="icon" href="${root}favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="${root}favicon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=3">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
