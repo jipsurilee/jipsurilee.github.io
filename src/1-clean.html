@@ -306,7 +306,7 @@ h1,h2,h3{font-weight:800}
   .phead{padding-block:24px 16px}.phead h1{font-size:28px}.phead-d{font-size:15px}
   .sec-h h2,.ai-txt h2,.svc-txt h2,.cr-txt h2{font-size:23px}
   .cr-big b{font-size:72px}.cr-big span{font-size:26px}
-  .ai-vis{aspect-ratio:4/3}
+  .ai-vis{aspect-ratio:4/5}.ai-vis .pic{object-position:50% 20%}  /* 대표 사진(세로)이 잘리지 않게 */
   .svc-card{padding:16px;gap:6px}
   .sc-row{grid-template-columns:56px 1fr auto;gap:12px;padding:6px}.sc-row .pic{width:56px;height:56px}.sc-row span{font-size:15px}
   :is(#case-grid,.cg) .ba-card{aspect-ratio:5/4}
@@ -317,6 +317,7 @@ h1,h2,h3{font-weight:800}
   .card h3{font-size:15.5px}
   .cta-band h2{font-size:22px}
 }
+@media (max-width:860px){.ai-vis{aspect-ratio:4/5;max-width:400px}.ai-vis .pic{object-position:50% 20%}}  /* 태블릿·폰: 대표 사진이 화면을 덮지 않게 */
 </style>
 </head>
 <body>
