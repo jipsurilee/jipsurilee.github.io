@@ -3,6 +3,7 @@
    자기만의 CSS로 모양을 바꿉니다. */
 (function () {
   const D = window.ZD, C = window.ZCFG || {};
+  if (D.cases && D.cases.length) D.cats = D.cats.filter(c => D.cases.some(k => k.cat === c.id));  /* 사례 0건 분야 숨김 */
   /* MP: 페이지마다 실제 주소(/about/, /cases/3/). ROOT: 현재 페이지에서 사이트 최상위까지 상대경로. IDX: 내 PC 미리보기용 index.html 붙이기 */
   const QF = !!C.quoteForm; /* 온라인 견적 요청서: 지금은 숨김(false). 관리 준비되면 true */
   const MP = !!C.mp, ROOT = C.root || './', IDX = C.idx ? 'index.html' : '';
@@ -10,7 +11,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dur = k => k.days ? k.days + ' 소요' : '-';  /* 작업 기간 없으면 '-' */
   const meta = k => esc(k.bld) + (k.days ? ' · ' + esc(k.days) + ' 소요' : '');
-  const cat = id => D.cats.find(c => c.id === id) || D.cats[5];
+  const cat = id => D.cats.find(c => c.id === id) || D.cats.find(c => c.id === 'etc') || D.cats[D.cats.length - 1];
   const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const stars = n => `<span class="stars">${ic('star').repeat(n)}</span>`;
 

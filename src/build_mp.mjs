@@ -34,6 +34,7 @@ CFG.track = { u: 'https://tnfoiazemqtyjsgtvekg.supabase.co', k: 'sb_publishable_
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(dataJs, ctx);
 const D = ctx.ZD;
+D.cats = D.cats.filter(c => D.cases.some(k => k.cat === c.id));  /* 사례 0건 분야는 페이지·메뉴·사이트맵 모두에서 제외 (사례가 생기면 자동으로 나타남) */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cut = (t, n) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const catName = id => (D.cats.find(c => c.id === id) || {}).name || '';
