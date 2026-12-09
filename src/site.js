@@ -202,7 +202,7 @@
 
   P.cases = () => {
     const list = findCases();
-    const chips = [['all', T.all_label, D.cases.length], ...D.cats.map(c => [c.id, c.name, D.cases.filter(k => k.cat === c.id).length])];
+    const chips = [['all', T.all_label, D.cases.length], ...D.cats.map(c => [c.id, c.name, D.cases.filter(k => k.cat === c.id).length]).filter(([id, , cnt]) => cnt > 0 || filter === id)];  /* 사례 0건 분야는 버튼 숨김 */
     const blds = [...new Set(D.cases.map(k => k.bld))];
     return phead('cases')
       + `<section class="sec"><div class="in"><div class="case-search">${searchBox('cases')}</div>
