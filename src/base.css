@@ -464,7 +464,7 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 @media (max-width:860px){
   .svc-in{padding-block:20px}
   .svc-in::before{inset:0 16px;border-radius:22px}
-  .svc-txt,.svc.rev .svc-txt{order:0;padding:4px 20px 20px}
+  .svc-txt,.svc.rev .svc-txt{order:0;padding:4px 20px 4px}
   .svc-vis,.svc.rev .svc-vis{order:1;padding:18px 0 0;border:0;border-top:1px solid var(--line);margin:0 20px}
   .svc-card,.svc.rev .svc-card{padding:0}
 }
