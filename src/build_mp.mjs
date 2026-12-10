@@ -46,7 +46,7 @@ const careerFill = s => String(s ?? '').replace(/\{career\}/g, careerTotal);
 // 페이지 목록: key(렌더러 화면), dir(출력 폴더), 검색용 제목·설명
 const pages = [
   { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '현장 경력 {career}년(대기업 설비 10년). 루버창·갤러리창 교체, 우수관·홈통, 물받이·누수, 무소음 트렌치, 차고문 수리. 사진 한 장으로 무료 견적.' },
-  { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '대기업 기술팀 설비담당 10년. 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
+  { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '현장 경력 {career}년(대기업 기술팀 설비 10년 · 2024년부터 직접 시공). 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
   { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·난간·원상복구 – ${BRAND}`, desc: `${D.cats.map(c => c.name).join(', ')}. 분야별 작업 내용과 최근 시공 사례를 확인하세요.` },
   // 분야별 페이지: 분야마다 따로 검색 결과에 걸리게 (/service/louver/ 등)
   ...D.cats.map(c => { const n = D.cases.filter(k => k.cat === c.id).length; const d0 = (D.svcKeywords || {})[c.id] || {}, K = { aka: c.aka && c.aka.length ? c.aka : d0.aka || [], sym: c.sym && c.sym.length ? c.sym : d0.sym || [] }, aka = (K.aka || []).filter(a => !c.name.includes(a)).slice(0, 2); return { key: 'svc-' + c.id, dir: 'service/' + c.id, title: `${c.name}${/수리|교체|제거|복구/.test(c.name) ? '' : ' 시공·수리'}${aka.length ? ` (${aka.join('·')})` : ''} | 서울·경기·인천 ${BRAND}`, desc: cut(`${c.desc} ${(K.sym || c.items).slice(0, 4).join(', ')}.${n ? ` 실제 시공 사례 ${n}건의 작업 전·후 사진.` : ''} 사진 한 장으로 무료 견적.`, 150), svc: c, kw: K }; }),
