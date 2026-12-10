@@ -440,10 +440,7 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .sc-ic .ic{width:26px;height:26px}
 .sc-head b{font-size:17px}
 .sc-head em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mute)}
-.svc-card{grid-template-columns:72px minmax(0,max-content) 1fr;column-gap:16px}  /* 화살표를 가장 긴 제목 뒤에 세로로 맞춤 */
-.sc-head{grid-column:1/-1}
-.sc-row>.ic{justify-self:start}
-.sc-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:16px;align-items:center;padding:14px 8px;border-radius:var(--r-s);color:var(--ink)}
+.sc-row{display:grid;grid-template-columns:72px 1fr 20px;gap:18px;align-items:center;padding:14px 8px;border-radius:var(--r-s);color:var(--ink)}
 .sc-row+.sc-row{border-top:1px solid var(--line);border-radius:0}  /* 사례 사이 구분선 */
 .sc-row:hover{background:var(--bg2)}
 .sc-row .pic{width:72px;height:96px;border-radius:10px}
