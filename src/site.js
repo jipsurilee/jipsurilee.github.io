@@ -295,8 +295,8 @@
   P.faq = () => {
     const G = faqGroups(), n = G.reduce((a, g) => a + g.list.length, 0);
     return phead('faq')
-      + `<section class="sec"><div class="in faq-in"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
-      ${G.map((g, gi) => `<div class="fq-g" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => faqItem(f, !gi && !i)).join('')}</div></div>`).join('')}
+      + `<section class="sec"><div class="in faq-in${fq ? ' one' : ''}"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
+      ${G.map((g, gi) => `<div class="fq-g${g.list.length > 3 ? ' m3' : ''}${g.list.length > 8 ? ' m8' : ''}" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => faqItem(f, !gi && !i)).join('')}</div><button type="button" class="fq-more" data-fqall="${esc(g.key)}">질문 더보기 <em>전체 ${g.list.length}개</em> ${ic('arrow')}</button></div>`).join('')}
       <div class="faq-more"><b>${t('faq_more_title')}</b><span>${t('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
   };
 
@@ -584,6 +584,7 @@
     fq = v;
     document.querySelectorAll('[data-fq]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fq === fq)));
     document.querySelectorAll('.fq-g').forEach(d => { d.hidden = !!fq && d.dataset.c !== fq; });
+    const fin = document.querySelector('.faq-in'); if (fin) fin.classList.toggle('one', !!fq);
     const on = document.querySelector('.fq-tabs [aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
@@ -613,7 +614,7 @@
         return;
       }
       if (e.target.closest('[data-top]')) { window.scrollTo({ top: 0, behavior: SMOOTH() }); const lg = document.querySelector('.logo'); if (lg) lg.focus({ preventScroll: true }); return; }
-      const t = e.target.closest('[data-goto],[data-filter],[data-scroll],[data-f],[data-fq],[data-fi],[data-fill],[data-pick],[data-kw],[data-zoom],[data-hs],[data-reset]');
+      const t = e.target.closest('[data-goto],[data-filter],[data-scroll],[data-f],[data-fq],[data-fi],[data-fill],[data-pick],[data-fqall],[data-kw],[data-zoom],[data-hs],[data-reset]');
       if (!t) return;
       if (t.dataset.pick) { fi = +t.dataset.pick; pending = 'finder'; return; }
       if (t.dataset.goto) { if (MP) return; pending = 'svc-' + t.dataset.goto; if (location.hash === '#service') { e.preventDefault(); route(); } return; }
@@ -638,6 +639,7 @@
         const fb = document.querySelector('.fd-body'); if (fb) fb.innerHTML = fdBody(); try { t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); } catch (_) { }
         return;
       }
+      if (t.dataset.fqall !== undefined) { const g = t.closest('.fq-g'); if (g) g.classList.add('all'); return; }
       if (t.dataset.zoom !== undefined) { openLB(t); return; }
       if (t.dataset.fill) { const m = document.getElementById('c-memo'); if (m) { m.value = (m.value ? m.value + '\n' : '') + t.dataset.fill; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.focus({ preventScroll: true }); } }
     });
