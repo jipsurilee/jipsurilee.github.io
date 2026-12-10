@@ -211,7 +211,10 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .scope .sc-ty:hover{border-color:var(--acc)}
 .scope .sc-ty em{font-style:normal;font-size:30px;font-weight:800;color:var(--acc);margin-right:2px;letter-spacing:-.02em}
 .scope .sc-ty span{font-size:16px;font-weight:600}
-.scope .sc-info{background:var(--acc-soft)}
+.scope .sc-info{background:var(--acc)!important;color:#fff}  /* 지역·일정 카드: 진한 초록으로 눈에 띄게 */
+.scope .sc-info .ic{color:var(--lime)}
+.scope .sc-info b{color:#fff}
+.scope .sc-info span{color:rgba(255,255,255,.85);font-size:15px;font-weight:600}
 .cr-cap{margin:10px 0 0;font-size:16px;font-weight:700;letter-spacing:0;color:var(--sub)}
 .cr-pills{display:grid;grid-template-columns:repeat(2,max-content)}
 .slogan b:last-of-type{color:var(--lime)}
