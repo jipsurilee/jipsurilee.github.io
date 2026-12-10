@@ -195,7 +195,7 @@
     + sec('ab-5', t('process_title'), '', processHTML())
     + cta();
 
-  const svcCard = c => { const list = D.cases.filter(k => k.cat === c.id).sort(byDate).slice(0, 3); return `<div class="svc-card"><div class="sc-head"><span class="sc-ic">${ic(c.kind)}</span><b>${t('svc_recent')}</b><em>${t('svc_recent_note')}</em></div>${list.map(k => `<a class="sc-row" href="${U('case-' + k.id)}">${cov(k, 'after') ? IMG(th(cov(k, 'after')), k.title) : photo(k.kind, 1)}<span>${esc(k.title.split(',')[0])}<em>${meta(k)}</em></span>${ic('arrow')}</a>`).join('')}</div>`; };
+  const svcCard = c => { const list = D.cases.filter(k => k.cat === c.id).sort(byDate).slice(0, 3); return `<div class="svc-card"><div class="sc-head"><span class="sc-ic">${ic(c.kind)}</span><b>${t('svc_recent')}</b>${t('svc_recent_note') ? `<em>${t('svc_recent_note')}</em>` : ''}</div>${list.map(k => `<a class="sc-row" href="${U('case-' + k.id)}">${cov(k, 'after') ? IMG(th(cov(k, 'after')), k.title) : photo(k.kind, 1)}<span>${esc(k.title.split(',')[0])}<em>${meta(k)}</em></span>${ic('arrow')}</a>`).join('')}</div>`; };
   P.service = () => phead('service')
     + subtabs(D.cats.map(c => ['svc-' + c.id, esc(c.name)]))
     + D.cats.map((c, i) => {

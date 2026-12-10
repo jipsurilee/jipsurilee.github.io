@@ -434,19 +434,40 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .intro-row{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
 .intro-row p{margin:0;color:var(--sub);font-size:18px;max-width:46em}
 /* 시공분야: 최근 시공 목록 */
-.svc-card{background:var(--card);border-radius:var(--r);padding:24px;display:grid;gap:10px}
-.sc-head{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.svc-card{background:var(--card);border-radius:var(--r);padding:24px;display:grid;gap:0}
+.sc-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .sc-ic{width:48px;height:48px;border-radius:14px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
 .sc-ic .ic{width:26px;height:26px}
 .sc-head b{font-size:17px}
 .sc-head em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mute)}
-.sc-row{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:8px;border-radius:var(--r-s)}
+.svc-card{grid-template-columns:72px minmax(0,max-content) 1fr;column-gap:16px}  /* 화살표를 가장 긴 제목 뒤에 세로로 맞춤 */
+.sc-head{grid-column:1/-1}
+.sc-row>.ic{justify-self:start}
+.sc-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:16px;align-items:center;padding:14px 8px;border-radius:var(--r-s);color:var(--ink)}
+.sc-row+.sc-row{border-top:1px solid var(--line);border-radius:0}  /* 사례 사이 구분선 */
 .sc-row:hover{background:var(--bg2)}
 .sc-row .pic{width:72px;height:96px;border-radius:10px}
 .sc-row span{font-weight:700;font-size:16px;line-height:1.4}
 .sc-row em{display:block;font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
 .sc-row>.ic{color:var(--mute)}
 .svc .btns{margin-top:8px}
+/* 시공분야 A안: 분야 하나 = 흰 둥근 카드 1장, 가운데 세로 구분선 (폰은 설명 위·목록 아래, 가로 구분선) */
+.svc-in{position:relative;gap:0;align-items:stretch;padding-block:36px}
+.svc-in::before{content:'';position:absolute;inset:0 40px;background:var(--card);border-radius:28px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(20,60,45,.06);z-index:-1}
+.svc{position:relative;z-index:0}
+.svc-card{background:none;padding:0 0 0 36px;border-radius:0}
+.svc-vis{padding-right:44px;border-right:1px solid var(--line)}
+.svc-txt{padding:0 36px 0 48px;align-self:center}
+.svc.rev .svc-card{padding:0 36px 0 0}
+.svc.rev .svc-vis{padding:0 0 0 44px;border-right:0;border-left:1px solid var(--line)}
+.svc.rev .svc-txt{padding:0 48px 0 36px}
+@media (max-width:860px){
+  .svc-in{padding-block:20px}
+  .svc-in::before{inset:0 16px;border-radius:22px}
+  .svc-txt,.svc.rev .svc-txt{order:0;padding:4px 20px 20px}
+  .svc-vis,.svc.rev .svc-vis{order:1;padding:18px 0 0;border:0;border-top:1px solid var(--line);margin:0 20px}
+  .svc-card,.svc.rev .svc-card{padding:0}
+}
 @media (max-width:860px){.fsearch{flex-direction:column}.intro-row{grid-template-columns:1fr}}
 
 
