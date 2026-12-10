@@ -184,7 +184,45 @@
     find: cls => sec('h-find', t('find_title'), t('find_desc'), searchBox('home'), cls),
     intro: cls => sec('h-intro', t('intro_title'), '', `<div class="intro-row"><p>${esc(D.company.greeting[1] || '')}</p><a class="btn-line" href="${U('about')}">${t('intro_btn')} ${ic('arrow')}</a></div>`, cls),
   };
-  P.home = () => hero() + (C.home || ['find', 'cases', 'intro']).map((k, i) => HS[k](i % 2 ? 'alt' : '')).join('') + cta();
+  P.home = () => hero() + (C.home || ['find', 'cases', 'intro']).map((k, i) => HS[k](i % 2 ? 'alt' : '')).join('') + cta() + popupHTML();
+
+  /* ===== 메인 팝업 (관리자 '📢 메인 팝업'). 홈에서만. 처음엔 숨겨 두고, 기간·'오늘 안 보기'는 보는 사람 브라우저에서 판단 (popupInit) =====
+     관리자 미리보기(p.preview)는 날짜와 상관없이 바로 보임. 기본 그림 4개는 직접 그린 단순 도형(저작권 없음) */
+  const ZP_ART = {
+    seol: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#f5eee3"/><circle cx="560" cy="250" r="120" fill="#e8613c"/><circle cx="560" cy="250" r="170" fill="#e8613c" opacity=".12"/><path d="M0 420 L170 300 L300 390 L450 270 L620 400 L800 310 L800 600 L0 600Z" fill="#8fbfa6"/><path d="M0 480 L140 400 L280 470 L430 380 L600 480 L800 410 L800 600 L0 600Z" fill="#2f7d62"/><path d="M0 540 L200 480 L400 540 L620 470 L800 530 L800 600 L0 600Z" fill="#155e4b"/><g fill="#e8613c" opacity=".9"><circle cx="150" cy="140" r="7"/><circle cx="190" cy="110" r="5"/><circle cx="120" cy="100" r="4"/></g></svg>`,
+    chu: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#f6e7b0" stop-opacity=".35"/><stop offset="1" stop-color="#f6e7b0" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="#123a31"/><circle cx="530" cy="220" r="190" fill="url(#g)"/><circle cx="530" cy="220" r="110" fill="#f6e7b0"/><g fill="#f6e7b0"><circle cx="140" cy="120" r="3"/><circle cx="230" cy="80" r="2"/><circle cx="320" cy="150" r="2.5"/><circle cx="700" cy="420" r="2"/><circle cx="90" cy="260" r="2"/></g><path d="M0 430 L180 330 L330 420 L500 320 L680 420 L800 360 L800 600 L0 600Z" fill="#1f5a4a"/><path d="M0 500 L160 430 L320 500 L520 420 L700 500 L800 460 L800 600 L0 600Z" fill="#2f7d62"/><path d="M0 560 L220 500 L420 560 L640 500 L800 550 L800 600 L0 600Z" fill="#c8f06a" opacity=".85"/></svg>`,
+    rain: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#dfe9ea"/><g fill="#b7cbcf"><circle cx="250" cy="150" r="70"/><circle cx="330" cy="120" r="90"/><circle cx="420" cy="160" r="65"/><rect x="230" y="150" width="240" height="70" rx="35"/></g><g fill="#c9d8db"><circle cx="590" cy="110" r="45"/><circle cx="645" cy="95" r="58"/><rect x="560" y="105" width="150" height="45" rx="22"/></g><g stroke="#6f97a3" stroke-width="5" stroke-linecap="round"><path d="M250 260l-18 40M310 250l-18 40M370 265l-18 40M430 250l-18 40M280 330l-18 40M340 320l-18 40M400 335l-18 40M610 190l-14 32M660 185l-14 32M635 240l-14 32"/></g><path d="M0 450 L170 370 L330 440 L500 360 L680 440 L800 390 L800 600 L0 600Z" fill="#8fbfa6"/><path d="M0 520 L200 450 L400 520 L620 440 L800 510 L800 600 L0 600Z" fill="#155e4b"/></svg>`,
+    snow: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#d6e4ec"/><circle cx="580" cy="190" r="80" fill="#f2f6f8"/><g fill="#fff"><circle cx="120" cy="90" r="6"/><circle cx="210" cy="170" r="4"/><circle cx="300" cy="80" r="5"/><circle cx="380" cy="200" r="7"/><circle cx="450" cy="110" r="4"/><circle cx="700" cy="80" r="5"/><circle cx="740" cy="250" r="6"/><circle cx="160" cy="260" r="5"/><circle cx="420" cy="300" r="4"/><circle cx="680" cy="330" r="5"/></g><path d="M0 430 L180 320 L330 410 L500 300 L680 410 L800 350 L800 600 L0 600Z" fill="#2f7d62"/><path d="M180 320 L230 350 L205 362 L180 348 L150 362 L130 350Z M500 300 L555 334 L528 346 L500 332 L470 346 L448 334Z" fill="#fff"/><path d="M0 510 L200 440 L400 510 L620 430 L800 500 L800 600 L0 600Z" fill="#155e4b"/><path d="M0 560 L220 520 L420 560 L640 515 L800 550 L800 600 L0 600Z" fill="#eaf1f5"/></svg>`
+  };
+  const zpImg = v => { v = String(v || ''); const a = v.match(/^art:(seol|chu|rain|snow)$/); return a ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ZP_ART[a[1]]) : /^https:\/\/[^\s"'<>]+$/.test(v) ? v : ''; };
+  const MEGA = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  function popupHTML() {
+    const p = D.popup; if (!p || !p.on || !String(p.title || '').trim()) return '';
+    const img = zpImg(p.img);
+    const href = { contact: U('contact'), cases: U('cases'), tel: 'tel:' + D.tel, sms: 'sms:' + D.tel }[p.link] || U('contact');
+    const ev = p.link === 'tel' || p.link === 'sms' ? ` data-ev="${p.link}"` : '';
+    return `<div class="zpop ${p.pos === 'right' ? 'right' : 'left'}" role="dialog" aria-labelledby="zpop-t" data-from="${esc(p.from || '')}" data-to="${esc(p.to || '')}" data-v="${esc(p.v || '')}"${p.preview ? '' : ' hidden'}><div class="zp-card">
+      <button type="button" class="zp-x" data-zp="close" aria-label="${t('pop_close', '닫기')}">✕</button>
+      ${img ? `<img class="zp-img" src="${esc(img)}" alt="" width="800" height="600">` : `<div class="zp-band">${MEGA}<span>${esc(D.brand)} ${t('pop_band', '알림')}</span></div>`}
+      <div class="zp-main"><div class="zp-body"><b id="zpop-t">${esc(p.title)}</b>${p.body ? `<p>${esc(p.body)}</p>` : ''}</div>
+      ${p.btn ? `<a class="zp-cta" href="${href}"${ev}>${esc(p.btn)}<span aria-hidden="true"> →</span></a>` : ''}
+      <div class="zp-foot"><button type="button" data-zp="today">${t('pop_today', '오늘 하루 보지 않기')}</button><button type="button" data-zp="close" class="zp-close2">${t('pop_close', '닫기')}</button></div></div>
+    </div></div>`;
+  }
+  function popupInit() {
+    const zp = document.querySelector('.zpop'); if (!zp) return;
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);  /* 한국 날짜 */
+    const tag = (zp.dataset.v || '') + '|' + today, from = zp.dataset.from, to = zp.dataset.to;
+    const get = (s, k) => { try { return s.getItem(k); } catch (_) { return null; } }, set = (s, k, v) => { try { s.setItem(k, v); } catch (_) { } };
+    const hide = () => { zp.hidden = true; document.removeEventListener('keydown', esc_); };
+    const esc_ = e => { if (e.key === 'Escape') hide(); };
+    zp.addEventListener('click', e => { const b = e.target.closest('[data-zp]'); if (!b) return;
+      if (b.dataset.zp === 'today') set(localStorage, 'zs_pop_today', tag); else set(sessionStorage, 'zs_pop_closed', zp.dataset.v || '1');  /* ✕·닫기 = 이번 방문 동안 */
+      hide(); });
+    if ((from && today < from) || (to && today > to)) return;
+    if (get(localStorage, 'zs_pop_today') === tag || get(sessionStorage, 'zs_pop_closed') === (zp.dataset.v || '1')) return;
+    setTimeout(() => { zp.hidden = false; document.addEventListener('keydown', esc_); }, 700);
+  }
 
   /* 회사소개 '시공 범위': 실제 사례의 건물 종류별 건수(자동) + 지역·일정 카드(D.scope 3·4번째). 사례가 없으면 예전 4칸 */
   const scopeHTML = () => {
@@ -713,6 +751,7 @@
     }
     if (C.page === 'faq' && sp.get('c') && document.querySelector(`.fq-g[data-c="${String(sp.get('c')).replace(/[^a-z_]/g, '')}"]`)) setFq(String(sp.get('c')).replace(/[^a-z_]/g, ''));
     bind();
+    if (C.page === 'home') popupInit();
     if (fromURL) requestAnimationFrame(() => toResults(false));
     /* 휴대폰 대표 사례 탭 2·3번 사진을 미리 받아 둠 (탭을 눌렀을 때 빈 화면이 잠깐 보이지 않게) */
     addEventListener('load', () => setTimeout(() => document.querySelectorAll('.hs-panel[role=tabpanel] img[loading=lazy]').forEach(im => { im.loading = 'eager'; }), 1200));  /* 홈에서 검색어를 누르고 왔으면 결과 위치로 */
