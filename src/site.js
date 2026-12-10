@@ -4,6 +4,10 @@
 (function () {
   const D = window.ZD, C = window.ZCFG || {};
   if (D.cases && D.cases.length) D.cats = D.cats.filter(c => D.cases.some(k => k.cat === c.id));  /* 사례 0건 분야 숨김 */
+  if (D.cases && D.cases.length && Array.isArray(D.finder)) {  /* 수리할 곳 찾기: 연결 분야에 사례가 없는 증상·장소 숨김 */
+    const live = new Set(D.cases.map(k => k.cat));
+    D.finder = D.finder.map(f => { const lk = Array.isArray(f[3]) ? f[3] : []; return [f[0], (f[1] || []).filter((s, i) => !lk[i] || live.has(lk[i])), f[2] || '']; }).filter(f => f[1].length);
+  }
   /* MP: 페이지마다 실제 주소(/about/, /cases/3/). ROOT: 현재 페이지에서 사이트 최상위까지 상대경로. IDX: 내 PC 미리보기용 index.html 붙이기 */
   const QF = !!C.quoteForm; /* 온라인 견적 요청서: 지금은 숨김(false). 관리 준비되면 true */
   const MP = !!C.mp, ROOT = C.root || './', IDX = C.idx ? 'index.html' : '';
@@ -164,7 +168,7 @@
   }
 
   /* ---------- 페이지 ---------- */
-  let filter = 'all', fq = '', fi = 2, pending = null;
+  let filter = 'all', fq = '', fi = 0, pending = null;
   const P = {};
   let q = '', bld = '';
   const byDate = (a, b) => String(b.date).localeCompare(String(a.date));
