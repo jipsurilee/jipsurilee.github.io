@@ -206,6 +206,15 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .scope .ic{width:36px;height:36px;color:var(--acc);margin-bottom:10px}
 .scope b{font-size:19px}
 .scope span{color:var(--sub);font-size:15px}
+/* 회사소개 개선: 시공 범위 = 건물 종류별 실제 사례 수, 경력 칩 2×2, 슬로건 강조 */
+.scope .sc-ty{background:var(--card);border-radius:var(--r);padding:24px 28px;display:flex;flex-direction:column;gap:4px;color:var(--ink);text-decoration:none;border:1px solid transparent;transition:border-color .15s}
+.scope .sc-ty:hover{border-color:var(--acc)}
+.scope .sc-ty em{font-style:normal;font-size:30px;font-weight:800;color:var(--acc);margin-right:2px;letter-spacing:-.02em}
+.scope .sc-ty span{font-size:16px;font-weight:600}
+.scope .sc-info{background:var(--acc-soft)}
+.cr-cap{margin:10px 0 0;font-size:16px;font-weight:700;letter-spacing:0;color:var(--sub)}
+.cr-pills{display:grid;grid-template-columns:repeat(2,max-content)}
+.slogan b:last-of-type{color:var(--lime)}
 
 /* 시공분야 */
 .svc-in{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
