@@ -635,7 +635,7 @@
       if (t.dataset.fi) {
         fi = +t.dataset.fi;
         document.querySelectorAll('[data-fi]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
-        const fb = document.querySelector('.fd-body'); if (fb) fb.innerHTML = fdBody();
+        const fb = document.querySelector('.fd-body'); if (fb) fb.innerHTML = fdBody(); try { t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); } catch (_) { }
         return;
       }
       if (t.dataset.zoom !== undefined) { openLB(t); return; }
