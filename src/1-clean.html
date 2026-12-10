@@ -332,12 +332,12 @@ h1,h2,h3{font-weight:800}
 }
 @media (min-width:861px){.fd-places{gap:10px;margin-bottom:18px}.fd-places button,.fd-places button:last-child,.fd-places button:nth-child(odd){min-height:48px;padding:0 22px;font-size:15px}}  /* PC: 칩 조금 크게 */
 @media (max-width:860px){.foot .in{gap:24px}.ft-nav{gap:2px 28px}.ft-nav a,.ft-svc a{min-height:34px}.ft-svc{margin-top:8px;gap:0 18px}}  /* 폰·태블릿: 푸터 간격 촘촘하게 */
-/* 자주 묻는 질문 더보기: 전체 보기는 분야마다 3개, 한 분야만 볼 때는 8개까지 먼저 보여 줌 (나머지도 페이지 안에 있음) */
-.faq-in:not(.one) .fq-g:not(.all) .faq>details:nth-child(n+4),.faq-in.one .fq-g:not(.all) .faq>details:nth-child(n+9){display:none}
+/* 자주 묻는 질문 더보기: 전체 탭 5개씩, 한 분야 탭 8개씩 (site.js faqLim) */
+.faq>details.fq-x{display:none}
 .fq-more{display:none;width:fit-content;margin:12px auto 0;align-items:center;gap:6px;min-height:46px;padding:0 22px;border:1px solid var(--line);border-radius:99px;background:#fff;font-weight:700;font-size:15px;color:var(--ink)}
 .fq-more em{font-style:normal;color:var(--sub);font-weight:600;font-size:14px}
 .fq-more svg{width:16px;height:16px;transform:rotate(90deg)}
-.faq-in:not(.one) .fq-g.m3:not(.all) .fq-more,.faq-in.one .fq-g.m8:not(.all) .fq-more{display:flex}
+.fq-more:not([hidden]){display:flex}
 .fq-more:hover{border-color:var(--acc)}
 </style>
 </head>

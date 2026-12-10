@@ -292,11 +292,14 @@
     return g;
   };
   const faqItem = (f, open) => `<details${open ? ' open' : ''}><summary>${f.c ? `<span class="fq-c">${esc(f.c)}</span>` : ''}<span class="fq-q">Q. ${esc(f.q)}</span></summary><p>${esc(f.a)}</p>${f.id ? `<a class="fq-case" href="${U('case-' + f.id)}">${t('faq_case', '이 질문이 나온 시공 사례 보기')} ${ic('arrow')}</a>` : ''}</details>`;
+  /* 자주 묻는 질문 더보기: 전체 탭은 분야마다 5개씩, 한 분야 탭은 8개씩 보여 주고 더보기마다 같은 수만큼 늘림 (숨긴 질문도 페이지 안에 있음) */
+  const FQ_STEP = () => fq ? 8 : 5;
+  const faqLim = (g, n) => { const ds = [...g.querySelectorAll('.faq > details')], b = g.querySelector('.fq-more'); ds.forEach((d, i) => d.classList.toggle('fq-x', i >= n)); g.dataset.shown = n; if (b) { b.hidden = n >= ds.length; const em = b.querySelector('em'); if (em) em.textContent = Math.min(n, ds.length) + '/' + ds.length; } };
   P.faq = () => {
     const G = faqGroups(), n = G.reduce((a, g) => a + g.list.length, 0);
     return phead('faq')
-      + `<section class="sec"><div class="in faq-in${fq ? ' one' : ''}"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
-      ${G.map((g, gi) => `<div class="fq-g${g.list.length > 3 ? ' m3' : ''}${g.list.length > 8 ? ' m8' : ''}" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => faqItem(f, !gi && !i)).join('')}</div><button type="button" class="fq-more" data-fqall="${esc(g.key)}">질문 더보기 <em>전체 ${g.list.length}개</em> ${ic('arrow')}</button></div>`).join('')}
+      + `<section class="sec"><div class="in faq-in"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
+      ${G.map((g, gi) => `<div class="fq-g" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => i < FQ_STEP() ? faqItem(f, !gi && !i) : faqItem(f, false).replace('<details', '<details class="fq-x"')).join('')}</div><button type="button" class="fq-more" data-fqall="${esc(g.key)}"${g.list.length > FQ_STEP() ? '' : ' hidden'}>질문 더보기 <em>${Math.min(FQ_STEP(), g.list.length)}/${g.list.length}</em> ${ic('arrow')}</button></div>`).join('')}
       <div class="faq-more"><b>${t('faq_more_title')}</b><span>${t('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
   };
 
@@ -584,7 +587,7 @@
     fq = v;
     document.querySelectorAll('[data-fq]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fq === fq)));
     document.querySelectorAll('.fq-g').forEach(d => { d.hidden = !!fq && d.dataset.c !== fq; });
-    const fin = document.querySelector('.faq-in'); if (fin) fin.classList.toggle('one', !!fq);
+    document.querySelectorAll('.fq-g').forEach(g => faqLim(g, FQ_STEP()));
     const on = document.querySelector('.fq-tabs [aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
@@ -639,7 +642,7 @@
         const fb = document.querySelector('.fd-body'); if (fb) fb.innerHTML = fdBody(); try { t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); } catch (_) { }
         return;
       }
-      if (t.dataset.fqall !== undefined) { const g = t.closest('.fq-g'); if (g) g.classList.add('all'); return; }
+      if (t.dataset.fqall !== undefined) { const g = t.closest('.fq-g'); if (g) faqLim(g, (+g.dataset.shown || FQ_STEP()) + FQ_STEP()); return; }
       if (t.dataset.zoom !== undefined) { openLB(t); return; }
       if (t.dataset.fill) { const m = document.getElementById('c-memo'); if (m) { m.value = (m.value ? m.value + '\n' : '') + t.dataset.fill; m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.focus({ preventScroll: true }); } }
     });
