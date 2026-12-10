@@ -197,10 +197,13 @@
     const info = D.scope.slice(2, 4).map(([a, b], i) => `<div class="sc-info">${ic(['pin', 'clock'][i])}<b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
     return `<div class="scope">${tyH}${info}</div>`;
   };
+  /* 경력 큰 숫자 = 회사 경력(career_num) + career_since(기본 2024-01-01)부터 지난 햇수. 매년 1월 1일에 +1 (사이트는 매일 새로 빌드) */
+  const careerSince = () => /^\d{4}-\d{2}-\d{2}$/.test(T.career_since || '') ? T.career_since : '2024-01-01';
+  const careerNum = () => { const base = parseInt(T.career_num, 10); if (!(base >= 0)) return t('career_num'); const s = new Date(careerSince() + 'T00:00:00Z'), n = new Date(Date.now() + 9 * 3600e3); /* 한국 시간 기준 (빌드 서버는 UTC) */ let y = n.getUTCFullYear() - s.getUTCFullYear(); if (n.getUTCMonth() < s.getUTCMonth() || (n.getUTCMonth() === s.getUTCMonth() && n.getUTCDate() < s.getUTCDate())) y--; return base + Math.max(0, y); };
   P.about = () => phead('about')
     + subtabs([['ab-1', T.tab_greeting], ['ab-2', T.tab_career], ['ab-3', T.tab_values], ['ab-4', T.tab_scope], ['ab-5', T.tab_process]].map(([a, b]) => [a, esc(b)]))
     + `<section class="sec" id="ab-1"><div class="in about-intro"><div class="ai-txt"><h2>${t('about_heading')}</h2>${D.company.greeting.map(g => `<p>${esc(g)}</p>`).join('')}<p class="sign">${esc(D.brand)} ${t('about_sign')}</p></div><div class="ai-vis">${D.images && D.images.about ? IMG(D.images.about, D.brand + ' ' + (T.about_sign || ''), 1) : photo('rail', 1) + `<span class="ai-cap">${t('about_photo_cap')}</span>`}</div></div></section>`
-    + `<section class="sec alt" id="ab-2"><div class="in career"><div class="cr-big"><b>${t('career_num')}</b><span>${t('career_unit')}</span><p class="cr-cap">${t('career_cap', '대기업 기술팀 설비 경력')}</p></div><div class="cr-txt"><h2>${t('career_title')}</h2><p>${t('career_desc')}</p><ul class="cr-pills">${D.company.strengths.map(s => `<li>${ic('check')}${esc(s)}</li>`).join('')}</ul></div><div class="slogan"><p>${t('slogan_top')}</p><b>${esc(D.company.slogan[0])}</b><i>↓</i><b>${esc(D.company.slogan[1])}</b><p>${t('slogan_bottom')}</p></div></div></section>`
+    + `<section class="sec alt" id="ab-2"><div class="in career"><div class="cr-big"><b>${careerNum()}</b><span>${t('career_unit')}</span><p class="cr-cap">${t('career_cap', '대기업 기술팀 설비')} ${t('career_num')}${t('career_unit')}<br>${careerSince().slice(0, 4)}${t('career_since_tail', '년부터 직접 시공')}</p></div><div class="cr-txt"><h2>${t('career_title')}</h2><p>${t('career_desc')}</p><ul class="cr-pills">${D.company.strengths.map(s => `<li>${ic('check')}${esc(s)}</li>`).join('')}</ul></div><div class="slogan"><p>${t('slogan_top')}</p><b>${esc(D.company.slogan[0])}</b><i>↓</i><b>${esc(D.company.slogan[1])}</b><p>${t('slogan_bottom')}</p></div></div></section>`
     + sec('ab-3', t('values_title'), '', valuesHTML())
     + sec('ab-4', t('scope_title'), '', scopeHTML(), 'alt')
     + sec('ab-5', t('process_title'), '', processHTML())
