@@ -124,7 +124,8 @@
   const split = kind => `<div class="split"><div>${photo(kind, 0)}<span>전</span></div><div>${photo(kind, 1)}<span>후</span></div></div>`;
 
   /* ---------- 공통 조각 (화면 문구는 전부 T = D.text, 관리자 페이지 "사이트 문구"에서 수정) ---------- */
-  const t = (k, def = '') => esc(T[k] ?? def).replace(/\n/g, '<br>');  /* def: 관리자 페이지에 아직 없는 새 문구의 기본값 */
+  const t = (k, def = '') => esc(CR(T[k] ?? def)).replace(/\n/g, '<br>');
+  const CR = s => String(s ?? '').replace(/\{career\}/g, () => careerNum());  /* 문구 속 {career} = 합친 경력 숫자 (매년 1월 1일 +1) */  /* def: 관리자 페이지에 아직 없는 새 문구의 기본값 */
   const KK = (D.links && /^https:\/\/[^\s"'<>]+$/.test(String(D.links.kakao || '').trim())) ? String(D.links.kakao).trim() : '';  /* 카카오톡 상담 링크(https만): 비어 있으면 카톡 버튼을 숨김 */
   const kakao = (cls, label) => KK ? `<a class="${cls}" href="${esc(KK)}" target="_blank" rel="noopener">${ic('chat')}${label}</a>` : '';
   const pimg = key => D.images && D.images.pheads && D.images.pheads[key] ? IMG(D.images.pheads[key], '') : photo(C.pheadKind || 'pipe', 1);
@@ -132,7 +133,7 @@
   /* 사례 카드: 위는 전후 비교 슬라이더(끌어서 비교), 아래 글자 부분을 누르면 상세로 */
   const card = (k, sizes = '(max-width:600px) 48vw, (max-width:1100px) 32vw, 300px') => { const c = cat(k.cat); return `<article class="card">${baK(k, 'ba-card', 0, sizes)}<a class="card-b" href="${U('case-' + k.id)}"><span class="tag">${esc(c.name)}</span><h3>${esc(k.title)}</h3><p class="meta">${meta(k)}</p><i class="card-go">${t('hero_case_link', '사례 자세히 보기')} ${ic('arrow')}</i></a></article>`; };
   const processHTML = () => `<ol class="proc">${D.process.map(([a, b], i) => `<li><span class="num">${i + 1}</span><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>`;
-  const statsHTML = () => `<ul class="stats">${D.stats.map(([n, l]) => `<li><b>${esc(n)}</b><span>${esc(l)}</span></li>`).join('')}</ul>`;
+  const statsHTML = () => `<ul class="stats">${D.stats.map(([n, l]) => `<li><b>${esc(CR(n))}</b><span>${esc(CR(l))}</span></li>`).join('')}</ul>`;
   const valuesHTML = () => `<div class="values">${D.values.map(([a, b], i) => `<div class="val"><span class="val-n">${String(i + 1).padStart(2, '0')}</span><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`;
   const quoteBtn = cls => `<a class="btn-cta ${cls}" href="${U('contact')}">${ic('cam')}${t('btn_quote')}</a>`;
   const telBtn = cls => `<a class="btn-line ${cls}" href="tel:${esc(D.tel)}">${ic('phone')}${esc(D.phone)}</a>`;

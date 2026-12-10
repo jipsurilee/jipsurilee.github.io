@@ -39,10 +39,13 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const cut = (t, n) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const catName = id => (D.cats.find(c => c.id === id) || {}).name || '';
 const BRAND = D.brand;
+// 합친 경력: 회사 경력(text.career_num) + career_since(기본 2024-01-01)부터 지난 햇수, 한국 날짜 기준 — site.js careerNum 과 같게
+const careerTotal = (() => { const T = D.text || {}, base = parseInt(T.career_num, 10), since = /^\d{4}-\d{2}-\d{2}$/.test(T.career_since || '') ? T.career_since : '2024-01-01'; if (!(base >= 0)) return String(T.career_num || ''); const s = new Date(since + 'T00:00:00Z'), n = new Date(Date.now() + 9 * 3600e3); let y = n.getUTCFullYear() - s.getUTCFullYear(); if (n.getUTCMonth() < s.getUTCMonth() || (n.getUTCMonth() === s.getUTCMonth() && n.getUTCDate() < s.getUTCDate())) y--; return String(base + Math.max(0, y)); })();
+const careerFill = s => String(s ?? '').replace(/\{career\}/g, careerTotal);
 
 // 페이지 목록: key(렌더러 화면), dir(출력 폴더), 검색용 제목·설명
 const pages = [
-  { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '대기업 설비 10년 경력. 루버창·갤러리창 교체, 우수관·홈통, 물받이·누수, 무소음 트렌치, 차고문 수리. 사진 한 장으로 무료 견적.' },
+  { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '현장 경력 {career}년(대기업 설비 10년). 루버창·갤러리창 교체, 우수관·홈통, 물받이·누수, 무소음 트렌치, 차고문 수리. 사진 한 장으로 무료 견적.' },
   { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '대기업 기술팀 설비담당 10년. 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
   { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·난간·원상복구 – ${BRAND}`, desc: `${D.cats.map(c => c.name).join(', ')}. 분야별 작업 내용과 최근 시공 사례를 확인하세요.` },
   // 분야별 페이지: 분야마다 따로 검색 결과에 걸리게 (/service/louver/ 등)
@@ -94,6 +97,7 @@ for (const p of pages) {
   const seo = (D.seo || {})[p.key] || {};   // 관리자 페이지에서 고친 검색엔진용 제목·설명
   if (seo.title) p.title = seo.title;
   if (seo.desc) p.desc = seo.desc;
+  p.title = careerFill(p.title); p.desc = careerFill(p.desc);  // {career} = 합친 경력 (site.js careerNum 과 같은 계산)
   const depth = p.dir ? p.dir.split('/').length : 0;
   const root = p.key === 'notfound' ? (DEPLOY ? '/' : './') : depth ? '../'.repeat(depth) : './';
   const cfg = { ...CFG, page: p.key, root, idx: !DEPLOY };
