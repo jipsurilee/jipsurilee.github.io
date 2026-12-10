@@ -323,13 +323,14 @@ h1,h2,h3{font-weight:800}
 .phead+.sec{padding-top:24px}  /* 페이지 제목과 본문 사이 빈 공간 줄임 */
 @media (max-width:600px){.phead+.sec{padding-top:12px}}
 @media (max-width:860px){.fsearch .fs-box{min-height:52px;padding-block:0}}  /* 폰: 여백 더 줄임 + 검색창을 찾기 버튼 높이로 */
-@media (max-width:860px){  /* 폰·태블릿: 수리할 곳 찾기 장소를 알약 칩으로 (줄바꿈, 모두 보이게) */
-  .finder{border:0;background:none;overflow:visible;border-radius:0}
+@media all{  /* 모든 화면: 수리할 곳 찾기 장소를 알약 칩으로 (줄바꿈, 모두 보이게) */
+  .finder{display:block;border:0;background:none;overflow:visible;border-radius:0}
   .fd-places{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 14px}
   .fd-places button,.fd-places button:last-child,.fd-places button:nth-child(odd){flex:0 0 auto;border:1px solid var(--line);border-radius:99px;background:#fff;min-height:44px;padding:0 16px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;text-align:center}
   .fd-places button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
   .fd-body{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 }
+@media (min-width:861px){.fd-places{gap:10px;margin-bottom:18px}.fd-places button,.fd-places button:last-child,.fd-places button:nth-child(odd){min-height:48px;padding:0 22px;font-size:15px}}  /* PC: 칩 조금 크게 */
 @media (max-width:860px){.foot .in{gap:24px}.ft-nav{gap:2px 28px}.ft-nav a,.ft-svc a{min-height:34px}.ft-svc{margin-top:8px;gap:0 18px}}  /* 폰·태블릿: 푸터 간격 촘촘하게 */
 </style>
 </head>
