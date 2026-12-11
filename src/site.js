@@ -125,7 +125,8 @@
 
   /* ---------- 공통 조각 (화면 문구는 전부 T = D.text, 관리자 페이지 "사이트 문구"에서 수정) ---------- */
   const t = (k, def = '') => esc(CR(T[k] ?? def)).replace(/\n/g, '<br>');
-  const CR = s => String(s ?? '').replace(/\{career\}/g, () => careerNum());  /* 문구 속 {career} = 합친 경력 숫자 (매년 1월 1일 +1) */  /* def: 관리자 페이지에 아직 없는 새 문구의 기본값 */
+  const blogNum = () => (Number.isInteger(D.blogCount) && D.blogCount > 0) ? D.blogCount : '300+';  /* {blog} = 네이버 블로그 전체 글 수 (사이트 만들 때 매일 자동 갱신, 못 가져오면 300+) */
+  const CR = s => String(s ?? '').replace(/\{career\}/g, () => careerNum()).replace(/\{blog\}/g, () => blogNum());  /* 문구 속 {career} = 합친 경력 숫자 (매년 1월 1일 +1) */  /* def: 관리자 페이지에 아직 없는 새 문구의 기본값 */
   const KK = (D.links && /^https:\/\/[^\s"'<>]+$/.test(String(D.links.kakao || '').trim())) ? String(D.links.kakao).trim() : '';  /* 카카오톡 상담 링크(https만): 비어 있으면 카톡 버튼을 숨김 */
   const kakao = (cls, label) => KK ? `<a class="${cls}" href="${esc(KK)}" target="_blank" rel="noopener">${ic('chat')}${label}</a>` : '';
   const pimg = key => D.images && D.images.pheads && D.images.pheads[key] ? IMG(D.images.pheads[key], '') : photo(C.pheadKind || 'pipe', 1);

@@ -22,7 +22,16 @@ const baseCss = read('base.css'), siteJs = read('site.js');
 // 우선순위: db/cases.js(Supabase에서 내보낸 것) > real/cases.js(로컬 이전용) > data.js 예시
 const DB = fs.existsSync(path.join(SRC, 'db/cases.js'));
 const REAL = !DB && fs.existsSync(path.join(SRC, 'real/cases.js'));
-const dataJs = read('data.js') + (DB ? '\n' + read('db/cases.js') : REAL ? '\n' + read('real/cases.js') : '');
+// 블로그 전체 글 수 = 홈 "누적 시공" ({blog}). 네이버 → 실패하면 지난번 사이트에 저장한 숫자 → 그것도 없으면 site.js가 "300+"로 표시
+const okN = n => Number.isInteger(n) && n > 0 && n < 100000;
+const getJson = async (u, h = {}) => { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+const BLOG = await (async () => {
+  try { const j = await getJson('https://m.blog.naver.com/api/blogs/leesunsaeng-/category-list', { 'User-Agent': 'Mozilla/5.0 (iPhone)', Referer: 'https://m.blog.naver.com/leesunsaeng-' }); const n = j?.result?.mylogPostCount; if (okN(n)) return { n, src: 'naver' }; throw new Error('bad count'); } catch (e) { console.log('blog count (naver) failed:', e.message); }
+  try { const j = await getJson(SITE_URL + 'blog-count.json?nc=' + Date.now()); if (okN(j?.n)) return { n: j.n, at: j.at, src: 'last' }; } catch (e) { console.log('blog count (last) failed:', e.message); }
+  return null;
+})();
+console.log('blog posts:', BLOG ? `${BLOG.n} (${BLOG.src})` : 'unknown → 300+');
+const dataJs = read('data.js') + (DB ? '\n' + read('db/cases.js') : REAL ? '\n' + read('real/cases.js') : '') + (BLOG ? `\nwindow.ZD.blogCount=${BLOG.n};` : '');
 console.log('cases source:', DB ? 'Supabase (db/cases.js)' : REAL ? 'local (real/cases.js)' : 'example (data.js)');
 const design = read('1-clean.html');
 const designCss = design.match(/<style>([\s\S]*?)<\/style>/)[1].replace('--font:"Gothic A1",system-ui,sans-serif', '--font:"Pretendard",system-ui,sans-serif');
@@ -41,7 +50,7 @@ const catName = id => (D.cats.find(c => c.id === id) || {}).name || '';
 const BRAND = D.brand;
 // 합친 경력: 회사 경력(text.career_num) + career_since(기본 2024-01-01)부터 지난 햇수, 한국 날짜 기준 — site.js careerNum 과 같게
 const careerTotal = (() => { const T = D.text || {}, base = parseInt(T.career_num, 10), since = /^\d{4}-\d{2}-\d{2}$/.test(T.career_since || '') ? T.career_since : '2024-01-01'; if (!(base >= 0)) return String(T.career_num || ''); const s = new Date(since + 'T00:00:00Z'), n = new Date(Date.now() + 9 * 3600e3); let y = n.getUTCFullYear() - s.getUTCFullYear(); if (n.getUTCMonth() < s.getUTCMonth() || (n.getUTCMonth() === s.getUTCMonth() && n.getUTCDate() < s.getUTCDate())) y--; return String(base + Math.max(0, y)); })();
-const careerFill = s => String(s ?? '').replace(/\{career\}/g, careerTotal);
+const careerFill = s => String(s ?? '').replace(/\{career\}/g, careerTotal).replace(/\{blog\}/g, BLOG ? String(BLOG.n) : '300+');
 
 // 페이지 목록: key(렌더러 화면), dir(출력 폴더), 검색용 제목·설명
 const pages = [
@@ -168,4 +177,5 @@ for (const f of ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-192.pn
 // 검색엔진 소유 확인 파일(네이버 서치어드바이저 등): 그대로 최상위에 둠 — 지우면 소유 확인이 풀림
 const VER = path.join(SRC, 'verify'); if (fs.existsSync(VER)) for (const f of fs.readdirSync(VER)) if (/^(naver|google)[\w-]*\.html$/.test(f)) fs.copyFileSync(path.join(VER, f), path.join(OUT, f));
 if (DEPLOY) fs.writeFileSync(path.join(OUT, 'CNAME'), 'zipsurilee.com\n');
+if (BLOG) fs.writeFileSync(path.join(OUT, 'blog-count.json'), JSON.stringify({ n: BLOG.n, at: BLOG.src === 'naver' ? new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) : BLOG.at }) + '\n');  // 다음 빌드 때 네이버가 안 되면 이 숫자를 씀
 console.log(`${pages.length} pages → ${OUT}`);

@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 18 * * *'    # 매일 한국 시간 03:17 (정각은 GitHub가 붐벼서 피함)
+    - cron: '1 15 * * *'     # 매일 한국 시간 00:01쯤 — 블로그 글 수(홈 누적 시공) 새로 세기 (GitHub가 붐비면 늦어질 수 있음)
     - cron: '*/5 * * * *'    # 5분마다 반영 요청 확인 (GitHub가 허용하는 가장 짧은 간격, 붐비면 몇 분 늦을 수 있음)
 permissions:
   contents: write
@@ -27,7 +28,7 @@ jobs:
         name: 반영 요청 확인
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          FORCE: ${{ (github.event_name != 'schedule' || github.event.schedule == '17 18 * * *') && '1' || '0' }}
+          FORCE: ${{ (github.event_name != 'schedule' || github.event.schedule == '17 18 * * *' || github.event.schedule == '1 15 * * *') && '1' || '0' }}
         run: deno run --allow-net=tnfoiazemqtyjsgtvekg.supabase.co,registry.npmjs.org --allow-read --allow-env --allow-write="$GITHUB_OUTPUT" src/publish_check.ts check
       - name: 저장소 활동 기록 (매달 1일)
         if: github.event.schedule == '17 18 * * *'
