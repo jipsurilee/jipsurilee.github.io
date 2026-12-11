@@ -233,7 +233,7 @@
     if (!ty.length) return `<div class="scope">${D.scope.map(([a, b], i) => `<div>${ic(['house', 'factory', 'pin', 'clock'][i] || 'check')}<b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>`;
     if (ty.length > 6) ty = ty.slice(0, 5).concat([['', ty.slice(5).reduce((s, x) => s + x[1], 0)]]);  /* 6칸 넘으면 6번째는 '그 외 현장' */
     const home = /아파트|빌라|주택/;
-    const tyH = ty.map(([b, n]) => `<a class="sc-ty" href="${U('cases')}${b ? '?bld=' + encodeURIComponent(b) : ''}">${ic(home.test(b) ? 'house' : 'factory')}<b>${b ? esc(b) : t('scope_etc', '그 외 현장')}</b><span><em>${n}</em>${t('unit_case', '건')}</span></a>`).join('');
+    const tyH = ty.map(([b, n]) => `<a class="sc-ty" href="${U('cases')}${b ? '?bld=' + encodeURIComponent(b) : ''}">${ic(home.test(b) ? 'house' : 'factory')}<b>${b ? esc(b) : t('scope_etc', '그 외 현장')}</b><span class="sc-go">${t('scope_go', '사례 보기')}${ic('arrow')}</span></a>`).join('');  /* 건수는 표시 안 함 (사이트 사례 수가 블로그 전체보다 적어 보여서) — 순서만 사례 많은 순 */
     const info = D.scope.slice(2, 4).map(([a, b], i) => `<div class="sc-info">${ic(['pin', 'clock'][i])}<b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
     return `<div class="scope">${tyH}${info}</div>`;
   };
