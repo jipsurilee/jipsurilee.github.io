@@ -6,7 +6,11 @@
   if (D.cases && D.cases.length) D.cats = D.cats.filter(c => D.cases.some(k => k.cat === c.id));  /* 사례 0건 분야 숨김 */
   if (D.cases && D.cases.length && Array.isArray(D.finder)) {  /* 수리할 곳 찾기: 연결 분야에 사례가 없는 증상·장소 숨김 */
     const live = new Set(D.cases.map(k => k.cat));
-    D.finder = D.finder.map(f => { const lk = Array.isArray(f[3]) ? f[3] : []; return [f[0], (f[1] || []).filter((s, i) => !lk[i] || live.has(lk[i])), f[2] || '']; }).filter(f => f[1].length);
+    const cov = new Set();
+    D.finder = D.finder.map(f => { const lk = Array.isArray(f[3]) ? f[3] : []; const keep = (f[1] || []).map((s, i) => [s, lk[i]]).filter(([, c]) => !c || live.has(c)); keep.forEach(([, c]) => c && cov.add(c)); return [f[0], keep.map(x => x[0]), f[2] || '']; }).filter(f => f[1].length);
+    /* 빈틈 막기: 사례는 있는데 연결된 증상이 하나도 없는 분야 → '그 외' 칸에 "분야명 관련 수리"로 자동 표시 (증상 문구를 넣으면 저절로 빠짐) */
+    const miss = (D.cats || []).filter(c => !cov.has(c.id) && c.id !== 'etc').map(c => `${c.name} 관련 수리`);
+    if (miss.length) { let o = D.finder.find(f => f[0] === '그 외'); if (!o) { o = ['그 외', [], '문제 부위 근접 1장, 주변이 보이는 전체 1장']; D.finder.push(o); } o[1] = miss.concat(o[1]); }
   }
   /* MP: 페이지마다 실제 주소(/about/, /cases/3/). ROOT: 현재 페이지에서 사이트 최상위까지 상대경로. IDX: 내 PC 미리보기용 index.html 붙이기 */
   const QF = !!C.quoteForm; /* 온라인 견적 요청서: 지금은 숨김(false). 관리 준비되면 true */
@@ -357,19 +361,86 @@
       <div class="faq-more"><b>${t('faq_more_title')}</b><span>${t('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
   };
 
-  const fdBody = () => {
-    const f = D.finder[Math.min(fi, D.finder.length - 1)] || ['', [], ''];
-    return `<h3>${esc(f[0])}</h3><ul>${f[1].map(s => QF ? `<li><button type="button" data-fill="${esc(f[0] + ' · ' + s)}">${esc(s)}<span>견적서에 넣기 ${ic('arrow')}</span></button></li>` : `<li><span class="fd-sym">${ic('check')}${esc(s)}</span></li>`).join('')}</ul><div class="fd-photo">${ic('cam')}<span><b>${t('finder_photo')}</b>${esc(f[2])}</span></div>`;
+  /* ---------- 견적문의: 증상·지역 고르면 문자 내용 자동 작성 (손님 폰 안에서만 만들어짐, 어디에도 저장·전송 안 함) ---------- */
+  const SM = { pick: new Set(), oth: {}, area: '', town: '', memo: '', edited: false, text: '' };  /* pick: "장소번호:증상번호" / oth: 장소번호 → 직접 적은 내용 ('' 도 선택됨) */
+  const SM_AREAS = [['서울', '예: 강남구 역삼동'], ['경기', '예: 수원시 영통동'], ['인천', '예: 연수구 송도동'], ['그 외 지역', '예: 충남 천안시']];
+  const smCount = i => [...SM.pick].filter(k => k.startsWith(i + ':')).length + (i in SM.oth ? 1 : 0);
+  const smMsg = () => {
+    const items = [];
+    D.finder.forEach((f, i) => { f[1].forEach((s, j) => { if (SM.pick.has(i + ':' + j)) items.push([f[0], s]); }); if (i in SM.oth) items.push([f[0], SM.oth[i].trim() || t('sm_oth_blank', '기타 문제 (사진 참고)')]); });
+    const where = [SM.area === '그 외 지역' ? '' : SM.area, SM.town.trim()].filter(Boolean).join(' ');
+    const L = [t('sm_hello', '안녕하세요, 홈페이지 보고 연락드립니다.')];
+    if (items.length === 1) L.push(`${items[0][0]} 쪽에 "${items[0][1]}" 문제가 있어서 견적 문의드려요.`);
+    else if (items.length) { L.push('아래 부분 수리가 필요해서 견적 문의드려요.', ''); items.forEach(([p, s]) => L.push(`- ${p}: ${s}`)); }
+    else L.push('수리 견적 문의드려요.');
+    if (SM.memo.trim()) L.push('', SM.memo.trim());
+    L.push('', `지역: ${where || (SM.area === '그 외 지역' ? '(지역을 적어주세요)' : '(동네를 적어주세요)')}`, t('sm_bye', '사진도 함께 보내드려요. 확인 부탁드립니다!'));
+    return L.join('\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/<br>/g, '\n');  /* t()는 HTML용으로 바꿔 주므로 문자 내용은 원래 글자로 */
   };
+  const fdPlaces = () => D.finder.map((x, i) => { const n = QF ? 0 : smCount(i); return `<button type="button" data-fi="${i}" aria-pressed="${i === fi}">${esc(x[0])}${n ? `<em class="sm-cnt">${n}</em>` : ''}</button>`; }).join('');
+  const fdBody = () => {
+    const i = Math.min(fi, D.finder.length - 1), f = D.finder[i] || ['', [], ''];
+    if (QF) return `<h3>${esc(f[0])}</h3><ul>${f[1].map(s => `<li><button type="button" data-fill="${esc(f[0] + ' · ' + s)}">${esc(s)}<span>견적서에 넣기 ${ic('arrow')}</span></button></li>`).join('')}</ul><div class="fd-photo">${ic('cam')}<span><b>${t('finder_photo')}</b>${esc(f[2])}</span></div>`;
+    const oth = i in SM.oth;
+    return `<h3>${esc(f[0])}</h3><p class="sm-tip">${t('sm_tip', '해당하는 증상을 눌러 주세요 (여러 개 가능)')}</p>
+      <ul class="sm-syms">${f[1].map((s, j) => `<li><button type="button" class="sm-sym" data-sym="${j}" aria-pressed="${SM.pick.has(i + ':' + j)}"><i>${ic('check')}</i>${esc(s)}</button></li>`).join('')}
+      <li><button type="button" class="sm-sym" data-symo aria-pressed="${oth}"><i>${ic('check')}</i>${t('sm_oth', '그 외 (직접 적기)')}</button>${oth ? `<input class="sm-in sm-oth" type="text" maxlength="60" placeholder="${t('sm_oth_ph', '예: 화장실 문이 잘 안 닫혀요')}" value="${esc(SM.oth[i])}" aria-label="${esc(f[0])} 그 외 증상">` : ''}</li></ul>
+      <div class="fd-photo">${ic('cam')}<span><b>${t('finder_photo')}</b>${esc(f[2])}</span></div>`;
+  };
+  const smArea = () => `<div class="sm-chips">${SM_AREAS.map(([a]) => `<button type="button" data-area="${a}" aria-pressed="${SM.area === a}">${a}</button>`).join('')}</div>
+      <input class="sm-in sm-town" type="text" maxlength="30" placeholder="동네까지 (${esc((SM_AREAS.find(x => x[0] === SM.area) || SM_AREAS[1])[1])})" value="${esc(SM.town)}" aria-label="동네">`;
+  const smHTML = () => `<div class="sm"><div class="sm-l">
+      <div class="sm-step"><span class="sm-n">1</span><b>${t('sm_s1', '어디가 문제인가요?')}</b></div>
+      <div class="finder"><div class="fd-places">${fdPlaces()}</div><div class="fd-body" aria-live="polite">${fdBody()}</div></div>
+      <div class="sm-step"><span class="sm-n">2</span><b>${t('sm_s2', '지역을 골라주세요')}</b></div>
+      <div class="sm-area">${smArea()}</div>
+      <div class="sm-step"><span class="sm-n">3</span><b>${t('sm_s3', '더 적을 내용이 있으면 (선택)')}</b></div>
+      <input class="sm-in sm-memo" type="text" maxlength="80" placeholder="${t('sm_memo_ph', '예: 주말에 방문 가능할까요? / 2층 상가입니다')}" aria-label="더 적을 내용">
+    </div>
+    <div class="sm-out" id="sms"><div class="sm-out-h"><b>${t('sm_out', '보낼 문자 내용')}</b><button type="button" class="sm-reset" hidden>${t('sm_reset', '처음 내용으로')}</button></div>
+      <textarea class="sm-text" rows="8" aria-label="보낼 문자 내용">${esc(smMsg())}</textarea>
+      <p class="sm-note">${t('sm_note', '그대로 보내셔도 되고, 자유롭게 고쳐도 됩니다. 사진은 문자 앱에서 함께 붙여 주세요.')}</p>
+      <div class="sm-btns"><a class="sm-send" href="sms:${esc(D.tel)}" data-ev="sms">${ic('sms')}${t('sm_send', '이 내용으로 문자 보내기')}</a><button type="button" class="sm-copy">${ic('copy')}<span>${t('sm_copy', '복사하기')}</span></button></div>
+      <p class="sm-note">${t('sm_kk', '카카오톡으로 보내실 땐 <b>복사하기</b>를 누른 뒤 카톡 대화창에 붙여넣어 주세요.').replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')}</p>
+    </div></div>`;
+  function smInit() {
+    const root = document.querySelector('.sm'); if (!root) return;
+    const ta = root.querySelector('.sm-text'), send = root.querySelector('.sm-send');
+    const sync = () => { send.href = `sms:${D.tel}${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(ta.value)}`; };  /* 아이폰은 &body=, 안드로이드는 ?body= */
+    const redo = () => { if (!SM.edited) ta.value = smMsg(); sync(); };
+    const paintFinder = () => { const p = root.querySelector('.fd-places'), b = root.querySelector('.fd-body'); if (p) p.innerHTML = fdPlaces(); if (b) b.innerHTML = fdBody(); };
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-sym],[data-symo],[data-area],.sm-copy,.sm-reset'); if (!b) return;
+      const i = Math.min(fi, D.finder.length - 1);
+      if (b.dataset.sym != null) { const k = i + ':' + b.dataset.sym; SM.pick.has(k) ? SM.pick.delete(k) : SM.pick.add(k); paintFinder(); }
+      else if (b.hasAttribute('data-symo')) { if (i in SM.oth) delete SM.oth[i]; else SM.oth[i] = ''; paintFinder(); const o = root.querySelector('.sm-oth'); if (o) o.focus(); }
+      else if (b.dataset.area) { SM.area = SM.area === b.dataset.area ? '' : b.dataset.area; const town = root.querySelector('.sm-town'), had = town === document.activeElement; root.querySelector('.sm-area').innerHTML = smArea(); if (had) root.querySelector('.sm-town').focus(); }
+      else if (b.classList.contains('sm-reset')) { SM.edited = false; b.hidden = true; }
+      else if (b.classList.contains('sm-copy')) {
+        const s = b.querySelector('span'), done = () => { s.textContent = t('sm_copied', '복사됐어요!'); b.classList.add('ok'); setTimeout(() => { s.textContent = t('sm_copy', '복사하기'); b.classList.remove('ok'); }, 1800); };
+        (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(done, () => { ta.select(); try { if (document.execCommand('copy')) done(); } catch (_) { } });
+        return;
+      }
+      redo();
+    });
+    root.addEventListener('input', e => {
+      const c = e.target.classList;
+      if (c.contains('sm-oth')) SM.oth[Math.min(fi, D.finder.length - 1)] = e.target.value;
+      else if (c.contains('sm-town')) SM.town = e.target.value;
+      else if (c.contains('sm-memo')) SM.memo = e.target.value;
+      else if (c.contains('sm-text')) { SM.edited = true; root.querySelector('.sm-reset').hidden = false; }
+      redo();
+    });
+    sync();
+  }
   P.contact = () => {
     return phead('contact')
       + `<section class="sec"><div class="in ${QF ? 'ct-in' : 'ct-in ct-noform'}">${QF ? `<div class="ct-form"><h2>온라인 견적 요청</h2>${quoteForm('c', false)}</div>` : ''}
       <aside class="ct-side"><div class="ct-box"><span>${t('ct_tel')}</span><a class="ct-tel" href="tel:${esc(D.tel)}">${esc(D.phone)}</a><p>${esc(D.hours)}</p></div>
-      <div class="ct-box"><span>${t('ct_sms_title')}</span><div class="ct-btns"><a class="btn-line" href="sms:${esc(D.tel)}">${ic('sms')}${t('ct_sms_btn')}</a>${kakao('btn-kakao', t('ct_kakao_btn'))}</div><p>${t('ct_sms_desc')}</p></div>
+      <div class="ct-box${QF ? '' : ' ct-smsbox'}"><span>${t('ct_sms_title')}</span><div class="ct-btns">${QF ? `<a class="btn-line" href="sms:${esc(D.tel)}">${ic('sms')}${t('ct_sms_btn')}</a>` : `<a class="btn-line" href="#finder">${ic('sms')}${t('ct_sms_make', '문자 내용 만들기')}</a>`}${kakao('btn-kakao', t('ct_kakao_btn'))}</div><p>${QF ? t('ct_sms_desc') : t('ct_sms_desc2', '아래에서 증상과 지역을 고르면 보낼 문자를 만들어 드려요.')}</p></div>
       <div class="ct-box"><span>${t('ct_area')}</span><p><b>${esc(D.area)}</b><br>${t('ct_area_desc')}</p>${D.address || D.email ? `<p class="ct-more">${D.address ? `${esc(D.address)}` : ''}${D.address && D.email ? '<br>' : ''}${D.email ? `<a href="mailto:${esc(D.email)}">${esc(D.email)}</a>` : ''}</p>` : ''}</div></aside></div></section>
       <section class="sec alt" id="finder"><div class="in"><div class="sec-h"><h2>${t('finder_title')}</h2><p>${t('finder_desc')}</p></div>
-      <div class="finder"><div class="fd-places">${D.finder.map((x, i) => `<button type="button" data-fi="${i}" aria-pressed="${i === fi}">${esc(x[0])}</button>`).join('')}</div>
-      <div class="fd-body" aria-live="polite">${fdBody()}</div></div></div></section>`;
+      ${QF ? `<div class="finder"><div class="fd-places">${fdPlaces()}</div><div class="fd-body" aria-live="polite">${fdBody()}</div></div>` : smHTML()}</div></section>`;
   };
 
   /* ---------- 레이아웃 ---------- */
@@ -378,6 +449,7 @@
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2 0-3-.3L5 20l1-3.5C4 15 3 13 3 11c0-4 4-7 9-7z"/></symbol>
   <symbol id="i-sms" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></symbol>
@@ -754,6 +826,7 @@
     if (C.page === 'faq' && sp.get('c') && document.querySelector(`.fq-g[data-c="${String(sp.get('c')).replace(/[^a-z_]/g, '')}"]`)) setFq(String(sp.get('c')).replace(/[^a-z_]/g, ''));
     bind();
     if (C.page === 'home') popupInit();
+    if (C.page === 'contact') smInit();
     if (fromURL) requestAnimationFrame(() => toResults(false));
     /* 휴대폰 대표 사례 탭 2·3번 사진을 미리 받아 둠 (탭을 눌렀을 때 빈 화면이 잠깐 보이지 않게) */
     addEventListener('load', () => setTimeout(() => document.querySelectorAll('.hs-panel[role=tabpanel] img[loading=lazy]').forEach(im => { im.loading = 'eager'; }), 1200));  /* 홈에서 검색어를 누르고 왔으면 결과 위치로 */

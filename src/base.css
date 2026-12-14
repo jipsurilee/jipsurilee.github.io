@@ -710,3 +710,57 @@ a,button,summary,label,[data-ba]{-webkit-tap-highlight-color:transparent;touch-a
   .zp-main>:first-child+.zp-foot{margin-left:14px}
   .zp-x{top:8px;right:8px;width:34px;height:34px}
 }
+
+/* ---------- 견적문의: 증상·지역 고르면 문자 내용 만들기 (.sm) ---------- */
+.sm{display:grid;gap:14px}
+.sm-l{display:grid;gap:14px;min-width:0}
+.sm-step{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:18px}
+.sm-step:first-child{margin-top:0}
+.sm-n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.sm-cnt{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:8px;border-radius:11px;background:var(--lime);color:#123;font-size:13px;font-weight:800;vertical-align:1px}
+.sm-tip{color:var(--mute);font-size:14px;margin:-6px 0 12px}
+.sm-syms{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.sm-sym{width:100%;display:flex;align-items:center;justify-content:flex-start!important;gap:12px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-s);background:var(--card);font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.sm-sym i{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;background:#fff}
+.sm-sym i .ic{width:15px;height:15px;stroke-width:3;margin:0}
+.sm-sym[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.sm-sym[aria-pressed=true] i{background:var(--acc);border-color:var(--acc);color:#fff}
+.sm-oth{margin-top:8px}
+.sm-area{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sm-chips button{padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.sm-chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sm-in{width:100%;box-sizing:border-box;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-s);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.sm-in:focus,.sm-text:focus{outline:none;border-color:var(--acc)}
+.sm-out{margin-top:10px;background:var(--card);border:2px solid var(--acc);border-radius:var(--r);padding:20px;display:grid;gap:10px}
+.sm-out-h{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.sm-reset{border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline}
+.sm-text{width:100%;box-sizing:border-box;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-s);font:inherit;font-size:15px;line-height:1.65;background:#fbfcfb;color:var(--ink);resize:vertical;min-height:210px}
+.sm-note{margin:0;font-size:13px;color:var(--mute)}
+.sm-btns{display:grid;grid-template-columns:1fr auto;gap:10px}
+.sm-send,.sm-copy{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:14px;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+.sm-send{background:var(--acc);color:#fff}
+.sm-copy{background:#fff;border:1.5px solid var(--acc);color:var(--acc)}
+.sm-copy.ok{background:var(--acc-soft)}
+.sm-send .ic,.sm-copy .ic{width:20px;height:20px;margin:0}
+@media (min-width:1000px){.sm{grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}.sm-out{position:sticky;top:calc(var(--gnb-h) + 20px);margin-top:0}.sm .sm-btns{grid-template-columns:1fr}}
+@media (max-width:600px){.sm .sm-btns{grid-template-columns:1fr}.sm-step{font-size:17px}.sm-out{padding:16px}.sm-area{padding:14px}}
+/* 견적문의 첫 화면: 위쪽(제목·연락 카드)을 낮춰서 아래 문자 만들기가 바로 보이게 */
+body[data-page=contact] .phead{padding-block:40px 4px}
+body[data-page=contact] .phead+.sec{padding-top:20px;padding-bottom:20px}
+body[data-page=contact] .ct-box{padding:18px 22px}
+body[data-page=contact] .ct-box .ct-tel{font-size:28px}
+body[data-page=contact] #finder{padding-top:44px}
+@media (max-width:900px){
+  body[data-page=contact] .phead{padding-block:22px 0}
+  body[data-page=contact] .ct-side{gap:10px}
+  body[data-page=contact] .ct-box{padding:14px 16px}
+  body[data-page=contact] .ct-box .ct-tel{font-size:24px}
+  body[data-page=contact] #finder{padding-top:32px}
+}
+@media (max-width:600px){
+  body[data-page=contact] .ct-smsbox{display:none}  /* 폰: 바로 아래 문자 만들기 + 하단 고정 바와 겹쳐서 숨김 */
+  body[data-page=contact] .ct-box>span{margin-bottom:4px}
+  body[data-page=contact] .ct-box p{margin-top:4px;font-size:14px}
+  body[data-page=contact] .phead-d{font-size:15px}
+}
