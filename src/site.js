@@ -132,6 +132,9 @@
   const blogNum = () => (Number.isInteger(D.blogCount) && D.blogCount > 0) ? D.blogCount : '300+';  /* {blog} = 네이버 블로그 전체 글 수 (사이트 만들 때 매일 자동 갱신, 못 가져오면 300+) */
   const CR = s => String(s ?? '').replace(/\{career\}/g, () => careerNum()).replace(/\{blog\}/g, () => blogNum());  /* 문구 속 {career} = 합친 경력 숫자 (매년 1월 1일 +1) */  /* def: 관리자 페이지에 아직 없는 새 문구의 기본값 */
   const KK = (D.links && /^https:\/\/[^\s"'<>]+$/.test(String(D.links.kakao || '').trim())) ? String(D.links.kakao).trim() : '';  /* 카카오톡 상담 링크(https만): 비어 있으면 카톡 버튼을 숨김 */
+  /* 카톡 링크가 없을 때 문구 속 '카카오톡' 언급을 자연스럽게 빼기 (링크를 넣으면 원래 문구 그대로) */
+  const KKX = v => KK ? String(v ?? '') : String(v ?? '').replace(/\s*[·,]\s*카카오톡/g, '').replace(/문자나 카카오톡/g, '문자').replace(/전화나 카카오톡/g, '전화나 문자').replace(/카카오톡이나 문자/g, '문자');
+  const tk = (k, def = '') => esc(CR(KKX(T[k] ?? def))).replace(/\n/g, '<br>');
   const kakao = (cls, label) => KK ? `<a class="${cls}" href="${esc(KK)}" target="_blank" rel="noopener">${ic('chat')}${label}</a>` : '';
   const pimg = key => D.images && D.images.pheads && D.images.pheads[key] ? IMG(D.images.pheads[key], '') : photo(C.pheadKind || 'pipe', 1);
   const sec = (id, title, lead, body, cls = '') => `<section class="sec ${cls}" id="${id}"><div class="in"><div class="sec-h"><h2>${title}</h2>${lead ? `<p>${lead}</p>` : ''}</div>${body}</div></section>`;
@@ -358,7 +361,7 @@
     return phead('faq')
       + `<section class="sec"><div class="in faq-in"><div class="chips fq-tabs" role="tablist"><button type="button" data-fq="" aria-pressed="${!fq}">${t('all_label')}<em>${n}</em></button>${G.map(g => `<button type="button" data-fq="${esc(g.key)}" aria-pressed="${fq === g.key}">${esc(g.name)}<em>${g.list.length}</em></button>`).join('')}</div>
       ${G.map((g, gi) => `<div class="fq-g" data-c="${esc(g.key)}"${fq && fq !== g.key ? ' hidden' : ''}><h2 class="fq-h">${esc(g.name)}</h2><div class="faq">${g.list.map((f, i) => i < FQ_STEP() ? faqItem(f, !gi && !i) : faqItem(f, false).replace('<details', '<details class="fq-x"')).join('')}</div><button type="button" class="fq-more" data-fqall="${esc(g.key)}"${g.list.length > FQ_STEP() ? '' : ' hidden'}>질문 더보기 <em>${Math.min(FQ_STEP(), g.list.length)}/${g.list.length}</em> ${ic('arrow')}</button></div>`).join('')}
-      <div class="faq-more"><b>${t('faq_more_title')}</b><span>${t('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
+      <div class="faq-more"><b>${t('faq_more_title')}</b><span>${tk('faq_more_desc')}</span>${telBtn('')}${kakao('btn-kakao', t('kakao_ask'))}</div></div></section>`;
   };
 
   /* ---------- 견적문의: 증상·지역 고르면 문자 내용 자동 작성 (손님 폰 안에서만 만들어짐, 어디에도 저장·전송 안 함) ---------- */
@@ -401,7 +404,7 @@
       <textarea class="sm-text" rows="8" aria-label="보낼 문자 내용">${esc(smMsg())}</textarea>
       <p class="sm-note">${t('sm_note', '그대로 보내셔도 되고, 자유롭게 고쳐도 됩니다. 사진은 문자 앱에서 함께 붙여 주세요.')}</p>
       <div class="sm-btns"><a class="sm-send" href="sms:${esc(D.tel)}" data-ev="sms">${ic('sms')}${t('sm_send', '이 내용으로 문자 보내기')}</a><button type="button" class="sm-copy">${ic('copy')}<span>${t('sm_copy', '복사하기')}</span></button></div>
-      <p class="sm-note">${t('sm_kk', '카카오톡으로 보내실 땐 <b>복사하기</b>를 누른 뒤 카톡 대화창에 붙여넣어 주세요.').replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')}</p>
+      ${KK ? `<p class="sm-note">${t('sm_kk', '카카오톡으로 보내실 땐 <b>복사하기</b>를 누른 뒤 카톡 대화창에 붙여넣어 주세요.').replace('&lt;b&gt;', '<b>').replace('&lt;/b&gt;', '</b>')}</p>` : ''}
     </div></div>`;
   function smInit() {
     const root = document.querySelector('.sm'); if (!root) return;
@@ -437,9 +440,9 @@
     return phead('contact')
       + `<section class="sec"><div class="in ${QF ? 'ct-in' : 'ct-in ct-noform'}">${QF ? `<div class="ct-form"><h2>온라인 견적 요청</h2>${quoteForm('c', false)}</div>` : ''}
       <aside class="ct-side"><div class="ct-box"><span>${t('ct_tel')}</span><a class="ct-tel" href="tel:${esc(D.tel)}">${esc(D.phone)}</a><p>${esc(D.hours)}</p></div>
-      <div class="ct-box${QF ? '' : ' ct-smsbox'}"><span>${t('ct_sms_title')}</span><div class="ct-btns">${QF ? `<a class="btn-line" href="sms:${esc(D.tel)}">${ic('sms')}${t('ct_sms_btn')}</a>` : `<a class="btn-line" href="#finder">${ic('sms')}${t('ct_sms_make', '문자 내용 만들기')}</a>`}${kakao('btn-kakao', t('ct_kakao_btn'))}</div><p>${QF ? t('ct_sms_desc') : t('ct_sms_desc2', '아래에서 증상과 지역을 고르면 보낼 문자를 만들어 드려요.')}</p></div>
+      <div class="ct-box${QF ? '' : ' ct-smsbox'}"><span>${tk('ct_sms_title')}</span><div class="ct-btns">${QF ? `<a class="btn-line" href="sms:${esc(D.tel)}">${ic('sms')}${t('ct_sms_btn')}</a>` : `<a class="btn-line" href="#finder">${ic('sms')}${t('ct_sms_make', '문자 내용 만들기')}</a>`}${kakao('btn-kakao', t('ct_kakao_btn'))}</div><p>${QF ? t('ct_sms_desc') : t('ct_sms_desc2', '아래에서 증상과 지역을 고르면 보낼 문자를 만들어 드려요.')}</p></div>
       <div class="ct-box"><span>${t('ct_area')}</span><p><b>${esc(D.area)}</b><br>${t('ct_area_desc')}</p>${D.address || D.email ? `<p class="ct-more">${D.address ? `${esc(D.address)}` : ''}${D.address && D.email ? '<br>' : ''}${D.email ? `<a href="mailto:${esc(D.email)}">${esc(D.email)}</a>` : ''}</p>` : ''}</div></aside></div>${QF ? '' : `<a class="ct-cue" href="#finder"><span>${t('ct_cue', '문자 내용 미리 작성하기')}</span>${ic('arrow')}</a>`}</section>
-      <section class="sec alt" id="finder"><div class="in"><div class="sec-h"><h2>${t('finder_title')}</h2><p>${t('finder_desc')}</p></div>
+      <section class="sec alt" id="finder"><div class="in"><div class="sec-h"><h2>${t('finder_title')}</h2><p>${tk('finder_desc')}</p></div>
       ${QF ? `<div class="finder"><div class="fd-places">${fdPlaces()}</div><div class="fd-body" aria-live="polite">${fdBody()}</div></div>` : smHTML()}</div></section>`;
   };
 
