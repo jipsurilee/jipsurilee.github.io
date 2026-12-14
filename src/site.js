@@ -9,7 +9,7 @@
     const cov = new Set();
     D.finder = D.finder.map(f => { const lk = Array.isArray(f[3]) ? f[3] : []; const keep = (f[1] || []).map((s, i) => [s, lk[i]]).filter(([, c]) => !c || live.has(c)); keep.forEach(([, c]) => c && cov.add(c)); return [f[0], keep.map(x => x[0]), f[2] || '']; }).filter(f => f[1].length);
     /* 빈틈 막기: 사례는 있는데 연결된 증상이 하나도 없는 분야 → '그 외' 칸에 "분야명 관련 수리"로 자동 표시 (증상 문구를 넣으면 저절로 빠짐) */
-    const miss = (D.cats || []).filter(c => !cov.has(c.id) && c.id !== 'etc').map(c => `${c.name} 관련 수리`);
+    const miss = (D.cats || []).filter(c => !cov.has(c.id) && c.id !== 'etc').map(c => /(수리|교체|제거|복구|시공|작업)$/.test(c.name) ? `${c.name}이 필요함` : `${c.name} 관련 수리가 필요함`);
     if (miss.length) { let o = D.finder.find(f => f[0] === '그 외'); if (!o) { o = ['그 외', [], '문제 부위 근접 1장, 주변이 보이는 전체 1장']; D.finder.push(o); } o[1] = miss.concat(o[1]); }
   }
   /* MP: 페이지마다 실제 주소(/about/, /cases/3/). ROOT: 현재 페이지에서 사이트 최상위까지 상대경로. IDX: 내 PC 미리보기용 index.html 붙이기 */
