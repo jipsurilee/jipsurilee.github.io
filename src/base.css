@@ -758,8 +758,15 @@ body[data-page=contact] #finder{padding-top:44px}
   body[data-page=contact] .ct-box .ct-tel{font-size:24px}
   body[data-page=contact] #finder{padding-top:32px}
 }
+/* 견적문의: 카드 아래 "문자 내용 미리 작성하기 ↓" (화살표가 아래로 통통) */
+.ct-cue{display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;margin:22px auto 0;padding:8px 18px;color:var(--acc);font-weight:800;font-size:16px;text-decoration:none;border-radius:var(--r)}
+.ct-cue:hover span{text-decoration:underline}
+.ct-cue .ic{width:38px;height:38px;padding:9px;box-sizing:border-box;border-radius:50%;background:var(--acc);color:#fff;transform:rotate(90deg);animation:ctCue 1.4s ease-in-out infinite;box-shadow:0 4px 12px rgba(20,90,70,.25)}
+@keyframes ctCue{0%,100%{transform:rotate(90deg) translateX(0);opacity:1}50%{transform:rotate(90deg) translateX(7px);opacity:.8}}
+@media (prefers-reduced-motion: reduce){.ct-cue .ic{animation:none!important}}
 @media (max-width:600px){
-  body[data-page=contact] .ct-smsbox{display:none}  /* 폰: 바로 아래 문자 만들기 + 하단 고정 바와 겹쳐서 숨김 */
+  body[data-page=contact] .ct-smsbox{display:none}
+  .ct-cue{margin-top:14px;font-size:15px}  /* 폰: 바로 아래 문자 만들기 + 하단 고정 바와 겹쳐서 숨김 */
   body[data-page=contact] .ct-box>span{margin-bottom:4px}
   body[data-page=contact] .ct-box p{margin-top:4px;font-size:14px}
   body[data-page=contact] .phead-d{font-size:15px}
