@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 18 * * *'    # 매일 한국 시간 03:17 (정각은 GitHub가 붐벼서 피함)
-    - cron: '1 15 * * *'     # 매일 한국 시간 00:01쯤 — 블로그 글 수(홈 누적 시공) 새로 세기 (GitHub가 붐비면 늦어질 수 있음)
+    - cron: '1 15 * * *'     # 매일 한국 시간 00:01쯤 — 블로그 글 수(홈 누적 시공) 새로 세기 + 월요일엔 홈 대표 사례 자동 교체 (GitHub가 붐비면 늦어질 수 있음)
     - cron: '*/5 * * * *'    # 5분마다 반영 요청 확인 (GitHub가 허용하는 가장 짧은 간격, 붐비면 몇 분 늦을 수 있음)
 permissions:
   contents: write
@@ -52,6 +52,14 @@ jobs:
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: deno run --allow-net=tnfoiazemqtyjsgtvekg.supabase.co,registry.npmjs.org --allow-read --allow-write=src/db --allow-env src/export_cases.ts
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 홈 대표 사례 사진 점수 (실패해도 빌드는 계속 — 지난번 점수나 ★로 대신함)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          pip install -q opencv-python-headless==5.1.0.95 numpy==2.5.5
+          python src/hero_score.py
       - name: 페이지 만들기
         run: node src/build_mp.mjs --deploy _site
       - uses: actions/upload-pages-artifact@v3
