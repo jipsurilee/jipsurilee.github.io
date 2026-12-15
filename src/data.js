@@ -179,7 +179,7 @@ window.ZD = {
       "head_sub": "집수리·하자보수",
       "btn_quote": "사진으로 무료 견적",
       "btn_quote_head": "무료 견적 받기",
-      "pf_score": "시공 325건",
+      "pf_score": "시공 {blog}건",
       "pf_career": "현장 경력 {career}년 (대기업 설비 10년 · 2024년부터 직접 시공)",
       "pf_hours": "상담 가능",
       "pf_area_note": "지방 협의",

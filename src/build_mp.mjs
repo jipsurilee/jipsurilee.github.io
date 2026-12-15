@@ -180,7 +180,9 @@ ${p.noindex ? '' : `<link rel="canonical" href="${urlOf(p)}">`}
 ${ogImg(p)}
 <meta name="twitter:card" content="summary_large_image">${p.noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <script type="application/ld+json">${safeJson(jsonLd(p))}</script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"></noscript>
 <style>
 ${baseCss}
 </style>

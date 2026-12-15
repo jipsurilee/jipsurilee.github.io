@@ -173,6 +173,7 @@ h1,h2,h3{font-family:var(--head);margin:0;line-height:1.25;letter-spacing:-.025e
 .phead .in{position:relative}
 .crumb{font-size:14px;color:var(--mute);margin:0 0 14px}
 .crumb span{margin:0 4px}
+.crumb a{display:inline-block;padding:10px 2px;margin:-10px -2px}  /* 보이는 모양은 그대로, 손가락으로 누르는 영역만 키움 */
 .crumb b{color:var(--sub);font-weight:600}
 .phead h1{font-size:48px;font-weight:800}
 .phead-d{color:var(--sub);font-size:19px;margin:14px 0 0}
