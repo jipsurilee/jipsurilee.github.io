@@ -46,7 +46,7 @@ const D = ctx.ZD;
 D.cats = D.cats.filter(c => D.cases.some(k => k.cat === c.id));  /* 사례 0건 분야는 페이지·메뉴·사이트맵 모두에서 제외 (사례가 생기면 자동으로 나타남) */
 /* 홈 첫 화면 대표 사례 3곳 — 매주 월요일 0시(한국) 자동 교체
    - 후보: hero_score.py 점수(특징점 매칭 + 후 사진 선명도 + 글 속 파손 단어, 2026-12-15 사람 평가로 검증) 상위 10건
-     · 최소 조건: 특징점 매칭 3 이상(전후가 같은 장소), 후 사진 선명도 150 이상, data.js heroExclude에 없음
+     · 최소 조건: 특징점 매칭(good) 6 이상(전후가 같은 장소), 후 사진 선명도 150 이상, data.js heroExclude에 없음
    - 매주 후보를 차례로 돌며 서로 다른 분야 3건
    - 관리자에서 ★를 바꾸면 그 주 일요일까지 ★ 사례(모자라면 자동으로 채움), 다음 월요일부터 다시 자동
    - 상태는 사이트의 hero-pick.json에 저장해 다음 빌드가 이어받음. 점수가 없으면 예전처럼 ★ 그대로 */
@@ -61,10 +61,10 @@ const HERO = await (async () => {
   const week = mon.toISOString().slice(0, 10), wi = Math.round((Date.parse(week) - Date.parse('2026-01-05')) / (7 * 864e5));
   const R = D.cases.map(k => ({ k, s: S.cases[String(k.id)] })).filter(x => x.s);
   const z = f => { const v = R.map(f), m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; return v.map(x => (x - m) / sd); };
-  const zi = z(x => x.s.inl), zs = z(x => Math.log1p(x.s.sharp)), zd = z(x => x.s.dmg);
+  const zi = z(x => Math.log1p(x.s.good) + Math.log1p(x.s.cc)), zs = z(x => Math.log1p(x.s.sharp)), zd = z(x => x.s.dmg);
   R.forEach((x, i) => { x.score = zi[i] + zs[i] + zd[i]; });
   const ex = new Set(D.heroExclude || []);
-  const pool = R.filter(x => x.s.inl >= 3 && x.s.sharp >= 150 && !ex.has(x.k.id)).sort((a, b) => b.score - a.score || a.k.id - b.k.id).slice(0, 10);
+  const pool = R.filter(x => x.s.good >= 6 && x.s.sharp >= 150 && !ex.has(x.k.id)).sort((a, b) => b.score - a.score || a.k.id - b.k.id).slice(0, 10);
   /* 줄 세우기: 매주 줄 앞에서부터 분야가 겹치지 않게 3건 → 보여준 3건은 줄 맨 뒤로 (연속 중복 없이 골고루 한 바퀴) */
   const vc = k => D.cats.some(c => c.id === k.cat) ? k.cat : 'etc';  /* 화면에 보이는 분야 기준 (목록에 없는 분야는 '기타'로 보임) */
   let q = pool.map(x => x.k), auto = [];

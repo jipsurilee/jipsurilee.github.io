@@ -1,6 +1,7 @@
 # 홈 첫 화면 "대표 사례" 자동 추천용 사진 점수 계산 (빌드 때 실행, build_mp.mjs가 결과를 사용)
 # 2026-12-15 검증: 사례 31건, 사람 평가(2명)와 비교해 고른 조합 = 특징점 매칭 + 후 사진 선명도 + 글 속 파손 단어
-#   - inl  : 전·후 첫 사진의 SIFT 특징점 매칭 수(RANSAC 통과) → 같은 장소를 찍었는지
+#   - good, cc: 전·후 첫 사진의 SIFT 특징점 매칭 수(비율 검사 / 양방향 검사) → 같은 장소를 찍었는지
+#     (RANSAC 방식은 매칭이 적을 때 서버마다 0↔4로 뒤집혀서 2026-12-15 교체. 이 두 값은 무작위 없음, 잡음 시험 통과)
 #   - sharp: 후 사진 선명도(라플라시안 분산) → 흐린 사진 거르기
 #   - dmg  : 제목+문제 설명에 나온 파손 단어 수 → 실제로 망가진 걸 고친 현장인지
 # 이미 계산한 사례는 지난번 사이트의 hero-score.json에서 재사용(사진이 바뀌면 다시 계산). 비밀 키 없음, 공개 사진만 읽음.
@@ -10,7 +11,7 @@ import cv2, numpy as np
 SRC = os.path.dirname(os.path.abspath(__file__))
 SITE = 'https://zipsurilee.com/'
 DMG = ['파손', '부서', '무너', '고장', '녹슨', '녹이', '부식', '누수', '휘어', '없다', '찢', '막혀', '막힌', '위험', '깨진', '깨져', '찌그', '썩', '곰팡', '얼룩', '훼손']
-V = 1  # 계산 방식이 바뀌면 올려서 캐시 무효화
+V = 2  # 계산 방식이 바뀌면 올려서 캐시 무효화
 
 
 def load_cases():
@@ -44,16 +45,12 @@ def photo_feats(bu, au):
     gb, ga = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY), cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
     kb, db = sift.detectAndCompute(gb, None)
     ka, da = sift.detectAndCompute(ga, None)
-    inl = 0
-    if db is not None and da is not None and len(kb) > 8 and len(ka) > 8:
+    good = cc = 0
+    if db is not None and da is not None and len(kb) >= 2 and len(ka) >= 2:
         m = cv2.BFMatcher().knnMatch(db, da, k=2)
-        g = [x[0] for x in m if len(x) == 2 and x[0].distance < 0.75 * x[1].distance]
-        if len(g) >= 8:
-            P = np.float32([kb[x.queryIdx].pt for x in g])
-            Q = np.float32([ka[x.trainIdx].pt for x in g])
-            _, mask = cv2.findHomography(P, Q, cv2.RANSAC, 8.0)
-            inl = int(mask.sum()) if mask is not None else 0
-    return inl, float(cv2.Laplacian(ga, cv2.CV_64F).var())
+        good = sum(1 for x in m if len(x) == 2 and x[0].distance < 0.75 * x[1].distance)
+        cc = sum(1 for x in cv2.BFMatcher(crossCheck=True).match(db, da) if x.distance < 200)
+    return good, cc, float(cv2.Laplacian(ga, cv2.CV_64F).var())
 
 
 def main():
@@ -76,8 +73,8 @@ def main():
             out[str(k['id'])] = {**o, 'dmg': dmg}
             continue
         try:
-            inl, sharp = photo_feats(bu, au)
-            out[str(k['id'])] = {'b': bu, 'a': au, 'inl': inl, 'sharp': round(sharp, 1), 'dmg': dmg}
+            good, cc, sharp = photo_feats(bu, au)
+            out[str(k['id'])] = {'b': bu, 'a': au, 'good': good, 'cc': cc, 'sharp': round(sharp, 1), 'dmg': dmg}
             new += 1
         except Exception as e:
             fail += 1
