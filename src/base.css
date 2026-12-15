@@ -669,6 +669,20 @@ a,button,summary,label,[data-ba]{-webkit-tap-highlight-color:transparent;touch-a
 .svd-kw{margin-top:22px;padding:14px 16px;border-radius:14px;background:var(--bg,#f5f8f6);font-size:14.5px;color:var(--sub)}
 .svd-kw p{margin:0 0 6px;font-size:14.5px}
 .svd-kw b{color:var(--ink);margin-right:6px}
+/* 분야 페이지 비용 안내 · 진행 순서, 견적문의 결제·서류 */
+.svd-price{margin-top:24px;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.svd-price h3{margin:0 0 12px;font-size:18px}
+.svd-main .svd-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 14px;padding:12px 14px;border-radius:var(--r-s);background:var(--acc-soft);font-size:15px;line-height:1.5;color:var(--ink)}
+.svd-pr span{font-size:14px;color:var(--sub);font-weight:600}
+.svd-pr b{font-size:18px}
+.svd-price ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.svd-price li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.6;color:var(--sub)}
+.svd-price .ic{flex:none;color:var(--acc);margin-top:3px}
+@media (min-width:1101px){.proc.n5,.proc.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.proc.n5 li:nth-child(3)::after,.proc.n6 li:nth-child(3)::after{display:none}}
+.ct-box .ct-reply{font-size:14px;color:var(--acc);font-weight:600}
+.ct-pay dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;line-height:1.55}
+.ct-pay dt{color:var(--mute);font-weight:600}
+.ct-pay dd{margin:0;color:var(--ink)}
 .svd-kw ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .svd-kw li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13.5px}
 
