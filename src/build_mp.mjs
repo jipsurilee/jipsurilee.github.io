@@ -67,15 +67,18 @@ const HERO = await (async () => {
   const pool = R.filter(x => x.s.good >= 6 && x.s.sharp >= 150 && !ex.has(x.k.id)).sort((a, b) => b.score - a.score || a.k.id - b.k.id).slice(0, 10);
   /* 줄 세우기: 매주 줄 앞에서부터 분야가 겹치지 않게 3건 → 보여준 3건은 줄 맨 뒤로 (연속 중복 없이 골고루 한 바퀴) */
   const vc = k => D.cats.some(c => c.id === k.cat) ? k.cat : 'etc';  /* 화면에 보이는 분야 기준 (목록에 없는 분야는 '기타'로 보임) */
+  let prev = null; if (DEPLOY) try { prev = await getJson(SITE_URL + 'hero-pick.json?nc=' + Date.now()); } catch (e) { console.log('hero: no previous pick', e.message); }
+  /* 새 주가 시작되면 지난주에 보여준 사례는 이번 주 후보에서 뺌 (2주 연속 노출 금지) */
+  const lastShown = new Set(prev && prev.week !== week && Array.isArray(prev.show) ? prev.show : []);
   let q = pool.map(x => x.k), auto = [];
   for (let w = 0; w <= Math.max(0, wi) && q.length; w++) {
-    const pick = [], cats = new Set();
-    for (const k of q) if (pick.length < 3 && !cats.has(vc(k))) { cats.add(vc(k)); pick.push(k); }
-    for (const k of q) if (pick.length < 3 && !pick.includes(k)) pick.push(k);
+    const pick = [], cats = new Set(), cand = w === Math.max(0, wi) ? q.filter(k => !lastShown.has(k.id)) : q;
+    for (const k of cand) if (pick.length < 3 && !cats.has(vc(k))) { cats.add(vc(k)); pick.push(k); }
+    for (const k of cand) if (pick.length < 3 && !pick.includes(k)) pick.push(k);
+    for (const k of q) if (pick.length < 3 && !pick.includes(k)) pick.push(k);  /* 후보가 3건이 안 될 때만 어쩔 수 없이 채움 */
     q = [...q.filter(k => !pick.includes(k)), ...pick]; auto = pick.map(k => k.id);
   }
   for (const id of star) if (auto.length < 3 && !auto.includes(id)) auto.push(id);
-  let prev = null; if (DEPLOY) try { prev = await getJson(SITE_URL + 'hero-pick.json?nc=' + Date.now()); } catch (e) { console.log('hero: no previous pick', e.message); }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const mode = !prev || prev.week !== week ? 'auto' : !same(star, prev.star) ? (star.length ? 'star' : 'auto') : prev.mode === 'star' && star.length ? 'star' : 'auto';
   let show = mode === 'star' ? [...star, ...auto.filter(id => !star.includes(id))].slice(0, 3) : auto;
