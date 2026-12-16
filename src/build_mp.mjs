@@ -78,10 +78,17 @@ const HERO = await (async () => {
   let prev = null; if (DEPLOY) try { prev = await getJson(SITE_URL + 'hero-pick.json?nc=' + Date.now()); } catch (e) { console.log('hero: no previous pick', e.message); }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const mode = !prev || prev.week !== week ? 'auto' : !same(star, prev.star) ? (star.length ? 'star' : 'auto') : prev.mode === 'star' && star.length ? 'star' : 'auto';
-  const show = mode === 'star' ? [...star, ...auto.filter(id => !star.includes(id))].slice(0, 3) : auto;
-  return { show, mode, week, star, S, pool: pool.map(x => x.k.id) };
+  let show = mode === 'star' ? [...star, ...auto.filter(id => !star.includes(id))].slice(0, 3) : auto;
+  /* 같은 주 + ★ 그대로면 지난번에 정한 3건 유지 (새 사례가 생겨 점수 줄이 바뀌어도 주 중간에 안 바뀌게).
+     지워졌거나 비공개·제외된 사례만 빼고 그 자리를 새로 채움 */
+  let kept = false;
+  if (prev && prev.week === week && same(star, prev.star) && Array.isArray(prev.show)) {
+    const base = prev.show.filter(id => Number.isInteger(id) && has(id) && !ex.has(id)).slice(0, 3);
+    show = [...base, ...show.filter(id => !base.includes(id))].slice(0, 3); kept = true;
+  }
+  return { show, mode, week, star, S, kept, pool: pool.map(x => x.k.id) };
 })();
-console.log(`hero: ${HERO.mode} week ${HERO.week || '-'} show ${HERO.show.join(',')} pool ${(HERO.pool || []).join(',')}`);
+console.log(`hero: ${HERO.mode}${HERO.kept ? ' (kept)' : ''} week ${HERO.week || '-'} show ${HERO.show.join(',')} pool ${(HERO.pool || []).join(',')}`);
 D.featured = HERO.show;
 dataJs += `\nwindow.ZD.featured=${JSON.stringify(HERO.show)};`;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
