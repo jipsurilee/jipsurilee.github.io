@@ -104,16 +104,16 @@ const careerFill = s => String(s ?? '').replace(/\{career\}/g, careerTotal).repl
 
 // 페이지 목록: key(렌더러 화면), dir(출력 폴더), 검색용 제목·설명
 const pages = [
-  { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '현장 경력 {career}년(대기업 설비 10년). 루버창·갤러리창 교체, 우수관·홈통, 물받이·누수, 무소음 트렌치, 차고문 수리. 사진 한 장으로 무료 견적.' },
-  { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '현장 경력 {career}년(대기업 기술팀 설비 10년 · 2024년부터 직접 시공). 불필요한 공사는 줄이고 필요한 부분은 제대로 고치는 집수리 이선생을 소개합니다.' },
-  { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·난간·원상복구 – ${BRAND}`, desc: `${D.cats.map(c => c.name).join(', ')}. 분야별 작업 내용과 최근 시공 사례를 확인하세요.` },
+  { key: 'home', dir: '', title: `${BRAND} | 서울·경기·인천 집수리·하자보수`, desc: '현장 경력 {career}년. 루버창·우수관·물받이·누수·트렌치·차고문 수리. 서울·경기·인천, 사진 한 장으로 무료 견적.' },
+  { key: 'about', dir: 'about', title: `회사소개 | ${BRAND}`, desc: '대기업 설비 10년 포함 현장 경력 {career}년. 불필요한 공사는 줄이고 필요한 부분만 제대로 고치는 집수리 이선생입니다.' },
+  { key: 'service', dir: 'service', title: `시공분야 | 루버창·우수관·누수·난간·원상복구 – ${BRAND}`, desc: `${D.cats.filter(c => !/^기타/.test(c.name)).map(c => c.name.split('·')[0].replace(/ .*/, '')).join('·')} 등 분야별 작업 내용과 실제 시공 사례를 확인하세요.` },
   // 분야별 페이지: 분야마다 따로 검색 결과에 걸리게 (/service/louver/ 등)
   ...D.cats.map(c => { const n = D.cases.filter(k => k.cat === c.id).length; const d0 = (D.svcKeywords || {})[c.id] || {}, K = { aka: c.aka && c.aka.length ? c.aka : d0.aka || [], sym: c.sym && c.sym.length ? c.sym : d0.sym || [] }, aka = (K.aka || []).filter(a => !c.name.includes(a)).slice(0, 2); return { key: 'svc-' + c.id, dir: 'service/' + c.id, title: `${c.name}${/수리|교체|제거|복구/.test(c.name) ? '' : ' 시공·수리'}${aka.length ? ` (${aka.join('·')})` : ''} | 서울·경기·인천 ${BRAND}`, desc: cut(`${c.desc} ${(K.sym || c.items).slice(0, 4).join(', ')}.${n ? ` 실제 시공 사례 ${n}건의 작업 전·후 사진.` : ''} 사진 한 장으로 무료 견적.`, 150), svc: c, kw: K }; }),
-  { key: 'cases', dir: 'cases', title: `시공사례 | ${BRAND}`, desc: '실제 시공 현장의 작업 전·후 사진과 문제·해결 과정. 증상이나 장소로 나와 비슷한 사례를 찾아보세요.' },
-  ...D.cases.map(k => ({ key: 'case-' + k.id, dir: 'cases/' + k.id, title: `${cut(k.title, 60)} | ${BRAND}`, desc: cut(`${catName(k.cat)} · ${k.bld}${k.days ? ` · ${k.days} 소요` : ''}. ${k.problem} ${k.solution}`, 150), kase: k })),
+  { key: 'cases', dir: 'cases', title: `시공사례 | ${BRAND}`, desc: '실제 시공 현장의 작업 전·후 사진과 해결 과정. 증상이나 장소로 나와 비슷한 사례를 찾아보세요.' },
+  ...D.cases.map(k => ({ key: 'case-' + k.id, dir: 'cases/' + k.id, title: `${cut(k.title, 60)} | ${BRAND}`, desc: `${catName(k.cat)} · ${k.bld}. ${k.problem} ${k.solution}`, kase: k })),
   { key: 'faq', dir: 'faq', title: `자주 묻는 질문 | ${BRAND}`, desc: '견적·비용, 시공 기간, 출장 지역, A/S 등 집수리 상담 전에 많이 묻는 질문을 정리했습니다.' },
-  { key: 'privacy', dir: 'privacy', title: `개인정보처리방침 | ${BRAND}`, desc: `${BRAND} 개인정보처리방침. 홈페이지는 개인정보를 저장하지 않으며, 상담 때 받은 정보는 상담·시공 목적으로만 사용합니다.` },
-  { key: 'contact', dir: 'contact', title: `견적문의 | ${BRAND}`, desc: '현장 사진과 불편한 점을 보내주시면 원인과 필요한 작업, 대략 비용을 먼저 안내드립니다. 전화·문자·카카오톡 상담.' },
+  { key: 'privacy', dir: 'privacy', title: `개인정보처리방침 | ${BRAND}`, desc: `${BRAND} 개인정보처리방침. 상담 때 받은 정보는 상담·시공 목적으로만 사용합니다.` },
+  { key: 'contact', dir: 'contact', title: `견적문의 | ${BRAND}`, desc: '현장 사진을 보내주시면 원인과 필요한 작업, 대략 비용을 먼저 안내드립니다. 전화·문자 상담.' },
 ];
 
 const urlOf = p => SITE_URL + (p.dir ? p.dir + '/' : '');
@@ -152,11 +152,13 @@ for (const d of ['about', 'service', 'cases', 'faq', 'contact', 'assets']) fs.rm
 if (REAL) fs.cpSync(path.join(SRC, 'real/assets'), path.join(OUT, 'assets'), { recursive: true });
 
 pages.push({ key: 'notfound', dir: '', file: '404.html', title: `페이지를 찾을 수 없습니다 | ${BRAND}`, desc: '주소가 바뀌었거나 정리된 페이지입니다.', noindex: true, nositemap: true });
+/* 검색 설명 80자 이내: 넘으면 80자 안의 마지막 띄어쓰기에서 자르고 … */
+const fit80 = t => { t = String(t ?? '').replace(/\s+/g, ' ').trim(); if (t.length <= 80) return t; const c = t.slice(0, 79), i = Math.max(c.lastIndexOf(' '), c.lastIndexOf('·'), c.lastIndexOf(',')); return (i > 50 ? c.slice(0, i) : c).replace(/[\s,·.]+$/, '') + '…'; };
 for (const p of pages) {
   const seo = (D.seo || {})[p.key] || {};   // 관리자 페이지에서 고친 검색엔진용 제목·설명
   if (seo.title) p.title = seo.title;
   if (seo.desc) p.desc = seo.desc;
-  p.title = careerFill(p.title); p.desc = careerFill(p.desc);  // {career} = 합친 경력 (site.js careerNum 과 같은 계산)
+  p.title = careerFill(p.title); p.desc = fit80(careerFill(p.desc));  // {career} = 합친 경력 (site.js careerNum 과 같은 계산) · 설명은 80자 이내 (네이버 권장)
   const depth = p.dir ? p.dir.split('/').length : 0;
   const root = p.key === 'notfound' ? (DEPLOY ? '/' : './') : depth ? '../'.repeat(depth) : './';
   const cfg = { ...CFG, page: p.key, root, idx: !DEPLOY };
@@ -178,6 +180,7 @@ for (const p of pages) {
 <link rel="icon" href="${root}favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="${root}favicon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=3">
+<link rel="alternate" type="application/rss+xml" title="${esc(BRAND)} 시공사례" href="${SITE_URL}rss.xml">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
 ${p.noindex ? '' : `<link rel="canonical" href="${urlOf(p)}">`}
@@ -217,12 +220,31 @@ ${safeInline(siteJs)}
 
 // 검색엔진용 파일
 const today = new Date().toISOString().slice(0, 10);
-const lastmod = p => { const d = p.kase ? String(p.kase.date).replace(/\./g, '-').slice(0, 10) : today; return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today; };  /* 구글 형식: YYYY-MM-DD */
+const cday = k => { const d = String(k.date || '').replace(/\./g, '-').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : today; };
+const newest = list => list.map(cday).sort().pop() || today;
+/* 수정일: 사례는 등록일, 분야 페이지는 그 분야 최신 사례, 나머지는 전체 최신 사례 날짜 (매일 '오늘'로 찍지 않음) */
+const lastmod = p => p.kase ? cday(p.kase) : p.svc ? newest(D.cases.filter(k => k.cat === p.svc.id)) : newest(D.cases);  /* 구글 형식: YYYY-MM-DD */
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.filter(p => !p.nositemap).map(p => `  <url><loc>${urlOf(p)}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+/* RSS: 최신 사례 30건 (네이버 서치어드바이저 RSS 제출용) */
+{ const xe = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  const rfc = d => new Date(d + 'T09:00:00+09:00').toUTCString();
+  const items = [...D.cases].sort((a, b) => cday(b).localeCompare(cday(a)) || b.id - a.id).slice(0, 30);
+  fs.writeFileSync(path.join(OUT, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>${xe(BRAND)} 시공사례</title>
+<link>${SITE_URL}</link>
+<description>${xe(fit80('서울·경기·인천 집수리·하자보수 실제 시공 현장의 작업 전·후 사진과 해결 과정'))}</description>
+<language>ko</language>
+<lastBuildDate>${rfc(newest(D.cases))}</lastBuildDate>
+${items.map(k => `<item><title>${xe(k.title)}</title><link>${SITE_URL}cases/${k.id}/</link><guid isPermaLink="true">${SITE_URL}cases/${k.id}/</guid><pubDate>${rfc(cday(k))}</pubDate><description>${xe(cut(`${k.problem} ${k.solution}`, 200))}</description></item>`).join('\n')}
+</channel>
+</rss>
+`); }
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);  // 관리자 페이지는 인터넷에 없으므로 /admin 줄 불필요
 // 사이트 아이콘: brand/ 폴더의 로고 (B안 라임 동그라미 + 휴대폰 홈 화면용 PNG)
 for (const f of ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-192.png', 'apple-touch-icon.png', 'og-default.png']) fs.copyFileSync(path.join(SRC, 'brand', f), path.join(OUT, f));
